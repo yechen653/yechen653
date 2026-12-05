@@ -20,7 +20,7 @@ from app.models import User
 
 REGISTER = "/auth/register"
 TOKEN = "/auth/token"
-MINE = "/posts/mine"          # 一个"需要登录"的接口，用来试 token
+ME = "/auth/me"               # 一个"需要登录"的接口，用来试 token
 
 
 def register_body(**overrides) -> dict:
@@ -140,12 +140,12 @@ def test_login_inactive_user_returns_403(client, make_user):
 # 三、token 校验链路（依赖链的三层，每层各测一种失败）
 # ══════════════════════════════════════════════════════════════
 def test_token_grants_access(client, alice, auth):
-    assert client.get(MINE, headers=auth(alice)).status_code == 200
+    assert client.get(ME, headers=auth(alice)).status_code == 200
 
 
 def test_missing_token_returns_401(client):
     """连 token 都没带 —— oauth2_scheme 这一层就直接拒绝了，接口函数根本没执行。"""
-    resp = client.get(MINE)
+    resp = client.get(ME)
 
     assert resp.status_code == 401
     assert resp.headers["WWW-Authenticate"] == "Bearer"
@@ -153,7 +153,7 @@ def test_missing_token_returns_401(client):
 
 def test_malformed_token_returns_401(client):
     """签名解不开（不是合法 JWT / 签名不对）—— get_current_user 的 decode 这一层拦下。"""
-    resp = client.get(MINE, headers={"Authorization": "Bearer not-a-jwt-at-all"})
+    resp = client.get(ME, headers={"Authorization": "Bearer not-a-jwt-at-all"})
 
     assert resp.status_code == 401
 
@@ -165,7 +165,7 @@ def test_token_signed_with_another_key_returns_401(client, alice):
     """
     forged = jwt.encode({"sub": alice.username}, "attacker-secret", algorithm="HS256")
 
-    resp = client.get(MINE, headers={"Authorization": f"Bearer {forged}"})
+    resp = client.get(ME, headers={"Authorization": f"Bearer {forged}"})
 
     assert resp.status_code == 401
 
@@ -174,7 +174,7 @@ def test_expired_token_returns_401(client, alice):
     """过期检查由 jwt.decode 自动完成（载荷里的 exp 字段）。"""
     expired = create_access_token(alice.username, expires_delta=timedelta(seconds=-1))
 
-    resp = client.get(MINE, headers={"Authorization": f"Bearer {expired}"})
+    resp = client.get(ME, headers={"Authorization": f"Bearer {expired}"})
 
     assert resp.status_code == 401
 
@@ -190,7 +190,7 @@ def test_token_of_deleted_user_returns_401(client, db, alice):
     db.delete(alice)
     db.commit()
 
-    resp = client.get(MINE, headers={"Authorization": f"Bearer {token}"})
+    resp = client.get(ME, headers={"Authorization": f"Bearer {token}"})
 
     assert resp.status_code == 401
 
@@ -201,13 +201,13 @@ def test_token_of_deactivated_user_returns_403(client, db, alice):
     这一条同时说明了依赖链为什么要拆成两层：
         get_current_user     只管"你是谁"（401）
         get_current_active_user 再加一层"你能不能干活"（403）
-    有的接口只要前者（看自己的资料），有的要后者（发文章）。
+    有的接口只要前者（看自己的资料），有的要后者（发内容）。
     """
     token = create_access_token(alice.username)
     alice.is_active = False
     db.commit()
 
-    resp = client.get(MINE, headers={"Authorization": f"Bearer {token}"})
+    resp = client.get(ME, headers={"Authorization": f"Bearer {token}"})
 
     assert resp.status_code == 403
     assert resp.json()["detail"] == "Inactive user"

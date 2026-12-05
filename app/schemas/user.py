@@ -33,19 +33,3 @@ class UserRead(BaseModel):
     email: EmailStr
     is_active: bool
     created_at: datetime
-
-
-class UserSummary(BaseModel):
-    """公开场合露出的用户信息：只有 id 和用户名。
-
-    对比 UserRead：那边有 email，因为它返回的是"你自己申请的资料"，
-    而且那个接口本身就要登录才看得到。但文章列表是【完全公开】的——
-    把每个作者的邮箱一起撒出去，就是隐私泄露。
-
-    同一张 users 表 → 多个对外视图，谁看、看到什么粒度，由契约说了算。
-    """
-
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    username: str

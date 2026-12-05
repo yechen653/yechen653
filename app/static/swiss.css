@@ -43,14 +43,10 @@
   --field-meta:var(--muted);         /* 日期 / 作者 / 阅读数 / 账号串 / 注释 */
   --field-note:var(--muted-2);       /* 技术栈职能说明 */
   --field-role:var(--fg);            /* 链接卡职能 */
-  --field-flag:var(--accent);        /* 草稿标记 */
-  --field-pill-bg:transparent;
-  --field-pill-fg:var(--accent);
   --field-rule:var(--rule-soft);     /* 字段间细线 */
   --btn-bg:var(--fg);                /* 按钮 / 提示条实底 */
   --btn-fg:var(--on-fg);
   --paint-opacity:.62;               /* 常驻油画层：展示态 */
-  --paint-opacity-reading:.28;       /* 常驻油画层：阅读态 */
 
   /* 字体不随主题变化 */
   --display:"Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,
@@ -78,7 +74,7 @@ p{overflow-wrap:break-word;margin:0}
 /* 【别删这条】让 HTML 的 hidden 属性真正管用。
    hidden 生效靠浏览器默认样式里的 `[hidden]{display:none}`，而作者样式表
    永远压过浏览器默认样式表（比的是"来源"，与选择器权重无关）。
-   只要给元素自己写了 display —— .modal 的 flex、label.field 的 block ——
+   只要给元素自己写了 display —— .masthead-inner 的 flex、.hero 的 grid ——
    [hidden] 就被顶掉，弹窗会关不掉。这里用 !important 是正当的。 */
 [hidden]{display:none !important}
 
@@ -102,7 +98,7 @@ p{overflow-wrap:break-word;margin:0}
   letter-spacing:.08em;cursor:pointer;
 }
 .nav{display:flex;gap:34px;flex-wrap:wrap;row-gap:8px;align-items:center}
-/* 导航是中文标签（个人介绍 / 博客）。原来那套 .8rem + .18em 大写字距是给
+/* 导航是中文标签（个人介绍）。原来那套 .8rem + .18em 大写字距是给
    INDEX / DOCS 这类拉丁词用的，套到中文上会偏小且松散，这里按中文可读性调过。 */
 .nav-link{
   position:relative;font-size:.85rem;font-weight:700;
@@ -132,11 +128,11 @@ p{overflow-wrap:break-word;margin:0}
 .hero-title{
   font-family:var(--display);font-weight:700;
   /* 中文两行标题不能用 .9：那是给拉丁大写字母设的，汉字字面框更高，
-     行高小于 1 会让上下两行直接叠字（"文章 / 笔记" 会糊成一团）。 */
+     行高小于 1 会让上下两行直接叠字（"个人介绍 / 项目" 会糊成一团）。 */
   font-size:clamp(2.6rem,7vw,5.6rem);line-height:1.18;letter-spacing:.02em;
 }
 .hero-title em{font-style:normal;color:var(--field-kicker)}
-/* 博客页的 hero 放在 .wrap 里，左右各已有 24px，这里抵掉，避免双重留白 */
+/* 头图在 .wrap 里时，左右各已有 24px，这里抵掉，避免双重留白 */
 .wrap .hero{padding-left:0;padding-right:0}
 .hero-meta{
   justify-self:end;max-width:340px;font-size:.85rem;line-height:1.6;
@@ -153,7 +149,7 @@ p{overflow-wrap:break-word;margin:0}
   border-bottom:1px solid var(--border-strong);padding-bottom:10px;margin-bottom:8px;
 }
 .section-label + *{margin-top:18px}
-/* 博客页：头图自带下边框，和下面这条 label 的边框要拉开，否则两条线贴在一起 */
+/* 头图自带下边框，和下面这条 label 的边框要拉开，否则两条线贴在一起 */
 .hero + .section-label{margin-top:40px}
 .prose p{font-size:.95rem;line-height:1.75;max-width:60ch;margin-bottom:1em}
 .prose a{border-bottom:2px solid var(--field-index);padding-bottom:1px}
@@ -191,10 +187,29 @@ p{overflow-wrap:break-word;margin:0}
 .widget-list a:hover{text-decoration:underline;
   text-decoration-color:var(--field-index);text-underline-offset:3px}
 .widget-list span.count{font-weight:400;color:var(--field-note)}
-.widget--back{
-  font-size:.85rem;font-weight:700;text-decoration:underline;text-underline-offset:4px;
+
+/* ── 专业技能：长句清单（个人介绍页） ─────────────────────────
+   沿用 .widget-list 的「红色编号 + 细硬线 + 两列 grid」语言，但右列是
+   一整句描述而不是「名称 + 短注」的两端对齐，所以去掉 flex space-between，
+   让文字自然换行。两组各自 counter-reset，编号都从 01 起。
+   全部颜色走语义变量，星月夜深色主题无需另写一份覆盖。 */
+.skill-list{list-style:none;counter-reset:sk;margin:0;padding:0}
+.skill-list li{
+  counter-increment:sk;display:grid;grid-template-columns:3.2em minmax(0,1fr);
+  align-items:baseline;border-bottom:1px solid var(--field-rule);
 }
-.widget--back:hover{color:var(--field-index)}
+.skill-list li::before{
+  content:counter(sk,decimal-leading-zero) "—";font-size:.68rem;
+  color:var(--field-index);letter-spacing:.06em;
+}
+.skill-text{
+  display:block;font-size:.85rem;line-height:1.75;
+  padding:10px 0;color:var(--fg);
+}
+.skill-subhead{
+  font-size:.75rem;font-weight:700;letter-spacing:.08em;
+  color:var(--field-meta);margin:26px 0 6px;
+}
 
 /* ── 站外主页：3 列硬分隔线索引（个人介绍页） ─────────────────
    和 .widget-list 是同一套语言（红色编号 + 细硬线 + 窄体大标题），
@@ -260,151 +275,46 @@ p{overflow-wrap:break-word;margin:0}
 /* 页脚也是中文标签，字号比 .footer-row 的整体小字略大一点才好读 */
 .footer-nav a{font-size:.78rem;letter-spacing:.08em}
 .footer-nav a:hover{text-decoration:underline;text-decoration-color:var(--field-index);text-underline-offset:3px}
+/* 备案号：法定展示项，独占页脚一行居中。颜色全部走语义变量，
+   swiss / starry 两套主题自动适配，不需要在主题文件里再写一份。 */
+.footer-icp{
+  flex:0 0 100%;margin:4px 0 0;text-align:center;
+  font-size:.72rem;font-weight:400;letter-spacing:.04em;color:var(--muted);
+}
+.footer-icp a{color:inherit;text-decoration:none}
+.footer-icp a:hover{
+  color:var(--fg);text-decoration:underline;
+  text-decoration-color:var(--field-index);text-underline-offset:3px;
+}
+.footer-icp a:focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
 .foot{margin:0 0 32px;font-size:.72rem;text-align:center;text-transform:uppercase;
   letter-spacing:.14em;border-top:1px solid var(--rule);padding-top:20px}
 
-/* ── 按钮 ───────────────────────────────────────────────────── */
-.btn{
-  border:1px solid var(--border-strong);background:var(--btn-bg);color:var(--btn-fg);
-  padding:9px 16px;border-radius:0;font:inherit;font-size:.75rem;font-weight:700;
-  text-transform:uppercase;letter-spacing:.14em;transition:background .2s ease,color .2s ease;
-}
-.btn:hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.btn:disabled{opacity:.4;cursor:not-allowed;background:var(--disabled);border-color:var(--disabled)}
-.btn.ghost{background:var(--surface);color:var(--fg);border-color:var(--border-strong)}
-.btn.ghost:hover{background:var(--shade);color:var(--accent);border-color:var(--accent)}
-.btn.ghost:disabled{background:var(--surface);color:var(--muted);border-color:var(--rule)}
-.btn.danger{background:var(--accent);border-color:var(--accent)}
-.btn.danger:hover{background:var(--fg);border-color:var(--fg)}
-.btn.sm{padding:5px 11px;font-size:.7rem}
-
-/* ── 表单控件 ───────────────────────────────────────────────── */
-.input{
-  border:1px solid var(--border-strong);background:var(--surface);border-radius:0;
-  padding:10px 12px;font:inherit;font-size:.85rem;outline:none;
-  transition:box-shadow .2s ease,border-color .2s ease;
-}
-.input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--focus-ring)}
-textarea.input{resize:vertical;line-height:1.7}
-select.input{appearance:none;padding-right:28px;
-  background-image:linear-gradient(45deg,transparent 50%,var(--fg) 50%),
-                   linear-gradient(135deg,var(--fg) 50%,transparent 50%);
-  background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;
-  background-size:5px 5px,5px 5px;background-repeat:no-repeat}
-label.field{display:block;margin-bottom:14px;font-size:.72rem;font-weight:700;
-  text-transform:uppercase;letter-spacing:.14em;color:var(--fg)}
-label.field .input{width:100%;margin-top:6px;font-size:.85rem;font-weight:400;
-  letter-spacing:normal;text-transform:none}
-label.field.row{display:flex;align-items:center;gap:8px}
-label.field.row input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
-
-/* ── 工具栏 / 搜索 ──────────────────────────────────────────── */
-.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;
-  margin:0 0 8px;padding:0 0 16px;border-bottom:1px solid var(--rule)}
-.toolbar .input{flex:0 0 auto}
-#inp-q{width:210px}
-
-/* ── 文章条目（列表页的 .card 重铸成编号索引条目） ─────────── */
-.card{
-  display:grid;grid-template-columns:72px 1fr;gap:20px;
-  padding:26px 0;border:0;border-bottom:1px solid var(--rule);border-radius:0;
-  background:transparent;cursor:pointer;
-  transition:background .2s ease;
-}
-.card:hover{background:var(--shade);transform:none;box-shadow:none;border-color:var(--rule)}
-.entry-num{
-  font-family:var(--display);font-weight:700;font-size:1.9rem;
-  color:var(--field-index);line-height:1;
-}
-.entry-body{min-width:0}
-/* 标题与右侧"浏览量"用 flex 对齐，不用 float：
-   float 在窄屏会和长标题抢位置，极端情况下被挤到视口外（手机上会直接看不见）。 */
-.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.card-head h3{
-  position:relative;display:inline-block;font-family:var(--display);font-weight:700;
-  font-size:clamp(1.3rem,2.6vw,1.9rem);line-height:1.1;letter-spacing:-.01em;
-  min-width:0;
-}
-.card-head h3::after{
-  content:"";position:absolute;left:0;bottom:-3px;height:3px;width:100%;
-  background:var(--field-index);transform:scaleX(0);transform-origin:left;
-  transition:transform .3s ease;
-}
-.card:hover .card-head h3::after{transform:scaleX(1)}
-.card:hover .card-head h3{color:var(--field-index)}
-.meta{
-  color:var(--field-meta);font-size:.72rem;font-weight:700;
-  letter-spacing:.05em;margin:9px 0 0;
-}
-.pill{
-  display:inline-block;padding:2px 0;border-radius:0;background:var(--field-pill-bg);
-  color:var(--field-pill-fg);font-size:.68rem;font-weight:700;
-  letter-spacing:.05em;white-space:nowrap;
-}
-.card-head .pill{flex:0 0 auto}
-/* 草稿只在站长登录后可见，标红以免和已发布文章混在一起 */
-.draft-flag{color:var(--field-flag);font-weight:700}
-
-/* ── 分页 ───────────────────────────────────────────────────── */
-.pager{display:flex;align-items:center;gap:16px;justify-content:center;
-  margin:26px 0 40px;font-size:.72rem;font-weight:700;letter-spacing:.08em}
-
-/* ── 文章详情 ───────────────────────────────────────────────── */
-.detail{
-  border:0;border-top:4px solid var(--field-index);border-radius:0;
-  background:var(--surface);padding:24px 0 0;margin-top:14px;
-}
-.detail h2{
-  font-family:var(--display);font-weight:700;
-  font-size:clamp(1.8rem,4.6vw,3rem);line-height:1.15;margin:0 0 14px;
-}
-.detail .meta{border-bottom:1px solid var(--border-strong);padding-bottom:16px}
-.content{
-  margin-top:22px;white-space:pre-wrap;word-break:break-word;
-  font-size:.98rem;line-height:1.75;max-width:60ch;
-}
-
-/* ── 评论 ───────────────────────────────────────────────────── */
-.comments{margin-top:32px;border-top:1px solid var(--border-strong);padding-top:18px}
-.comments h3{font-size:.82rem;font-weight:700;
-  letter-spacing:.1em;margin:0 0 14px}
-.comments textarea{width:100%}
-.cmt{background:var(--surface);border:1px solid var(--rule);border-radius:0;
-  padding:14px 16px;margin-top:10px}
-.cmt-head{display:flex;align-items:center;gap:10px;font-size:.72rem;
-  font-weight:700;letter-spacing:.04em}
-.cmt-head .btn{margin-left:auto}
-.cmt-body{margin-top:8px;white-space:pre-wrap;word-break:break-word;
-  font-size:.9rem;line-height:1.65;text-transform:none;letter-spacing:normal}
-.cmt-reply{margin-left:22px;border-left:3px solid var(--accent);background:transparent}
-.reply-box{margin-top:10px}
-.reply-box textarea{width:100%}
-
-/* ── 编辑器 ─────────────────────────────────────────────────── */
-.editor{border:1px solid var(--border-strong);border-top:4px solid var(--accent);border-radius:0;
-  background:var(--surface);padding:24px;margin-top:14px}
-
-/* ── 弹窗 / 提示条 ──────────────────────────────────────────── */
-.modal{position:fixed;inset:0;background:var(--scrim);
-  display:flex;align-items:center;justify-content:center;z-index:40}
-.modal-box{background:var(--surface);border:1px solid var(--border-strong);border-top:4px solid var(--accent);
-  border-radius:0;padding:24px;width:360px;max-width:92vw}
-.modal-box h2{font-family:var(--display);font-weight:700;font-size:1.6rem;
-  text-transform:uppercase;margin:0 0 18px}
-.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);
-  background:var(--btn-bg);color:var(--btn-fg);border-left:4px solid var(--accent);
-  padding:11px 18px;border-radius:0;font-size:.75rem;font-weight:700;
-  letter-spacing:.06em;z-index:50}
-code{background:var(--shade);padding:1px 5px;border-radius:0;
-  font-size:.8rem;color:var(--accent)}
-
-/* ── 微动效：内容淡入（无 JS，尊重"减少动效"偏好） ─────────── */
-@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.card,.detail,.editor,.cmt{animation:rise .4s ease both}
+/* ── 微动效：尊重"减少动效"偏好 ─────────────────────────────── */
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;
     transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* ── 项目实践卡：编号 + 名称 / 描述 / 双链接，硬分隔线索引 ───── */
+.project-list{border-top:1px solid var(--rule)}
+.project-card{
+  display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:12px;
+  padding:20px 0;border-bottom:1px solid var(--rule);
+}
+.project-no{
+  font-size:1.3rem;font-weight:700;color:var(--field-index);
+  padding-top:2px;font-variant-numeric:tabular-nums;
+}
+.project-name{font-size:1.12rem;font-weight:700;line-height:1.4}
+.project-desc{margin-top:6px;color:var(--muted);font-size:.85rem;line-height:1.7}
+.project-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
+.project-link{
+  font-size:.75rem;font-weight:700;letter-spacing:.06em;
+  color:var(--accent);border-bottom:1px solid var(--rule);
+  padding-bottom:2px;transition:border-color .2s ease;
+}
+.project-link:hover{border-bottom-color:var(--accent)}
 
 /* ── 响应式 ─────────────────────────────────────────────────── */
 /* 平板 / 小笔记本：两栏退成单栏 */
@@ -449,11 +359,8 @@ code{background:var(--shade);padding:1px 5px;border-radius:0;
     padding:14px 20px;
   }
   .brand{font-size:1.3rem;line-height:.95}
-  .masthead-inner .spacer{display:none}
   .nav{order:3;width:100%;gap:22px;row-gap:0}
   .nav-link{padding:11px 0}                        /* 点击区约 49px 高 */
-  #hello{font-size:.7rem}
-  .masthead-inner .btn{padding:10px 14px;font-size:.7rem;min-height:40px}
 
   /* 2) 头图：标题起点收到 2.1rem，避免中文长标题在 390px 下被拆得难看 */
   .hero{padding:32px 20px 26px;gap:18px}
@@ -471,65 +378,28 @@ code{background:var(--shade);padding:1px 5px;border-radius:0;
   /* 4) 索引列表：编号列收窄，行高保证手指点得准 */
   .widget-list li{grid-template-columns:2.6em minmax(0,1fr)}
   .widget-list a,.widget-list span.item{padding:11px 0}
+  /* 专业技能长句：窄屏下编号列同样收窄，行距略放，避免密成一堵墙 */
+  .skill-list li{grid-template-columns:2.6em minmax(0,1fr)}
+  .skill-text{font-size:.83rem;line-height:1.72;padding:11px 0}
+  .skill-subhead{margin-top:22px}
 
-  /* 5) 工具栏：搜索框吃掉剩余宽度，按钮不再孤零零掉到第三行 */
-  .toolbar{gap:8px;padding-bottom:14px}
-  #inp-q{flex:1 1 150px;width:auto;min-width:0}
-  .toolbar .btn{flex:0 0 auto}
-  .toolbar .input{padding:11px 12px}
-  /* iOS Safari 对 font-size < 16px 的输入框会在聚焦时自动放大整页，
-     这是"手机上一点输入框页面就跳一下"的根因，必须按 16px 起。 */
-  .input,label.field .input,.modal .input{font-size:16px}
-
-  /* 6) 文章条目：编号留在标题左侧，不再独占一整行 */
-  .card{grid-template-columns:44px minmax(0,1fr);gap:12px;padding:20px 0}
-  .entry-num{font-size:1.3rem;padding-top:2px}
-  .card-head h3{font-size:1.12rem}
-  .meta{font-size:.66rem;letter-spacing:.03em;margin-top:7px}
-  .pill{font-size:.62rem}
-
-  /* 7) 详情 / 编辑器 / 评论 */
-  .detail{padding-top:18px}
-  .detail h2{font-size:clamp(1.5rem,7.6vw,2.1rem)}
-  .content{font-size:.95rem}
-  .editor{padding:16px}
-  .cmt{padding:12px 14px}
-  .cmt-reply{margin-left:12px}
-  .comments textarea,.reply-box textarea{min-height:96px}
-
-  /* 8) 分页与按钮：触控区不小于 ~40px */
-  .pager{gap:10px;flex-wrap:wrap;margin:20px 0 30px;font-size:.66rem}
-  .btn{min-height:42px;padding:11px 16px}
-  .btn.sm{min-height:40px;padding:10px 13px;font-size:.68rem}
-  /* 纯文字链接（"→ 去博客看看"）行高只有十几像素，
-     手指极难点中，撑开成块级可点区域 */
-  .widget--back{display:inline-block;padding:10px 0}
-
-  /* 9) 弹窗：不再横向溢出，按钮平分宽度方便点 */
-  .modal-box{width:100%;max-width:calc(100vw - 28px);padding:18px}
-  .modal-box h2{font-size:1.3rem;margin-bottom:14px}
-  .modal .row{gap:8px}
-  .modal .row .btn{flex:1 1 auto}
-
-  /* 10) 页脚：巨型底字收到能完整落在视口内 */
+  /* 5) 页脚：巨型底字收到能完整落在视口内 */
   .site-footer{padding:0 20px 26px}
   .footer-word{font-size:clamp(3.4rem,15vw,6rem)}
   .footer-row{justify-content:flex-start;gap:10px;margin-top:18px;font-size:.66rem}
   .footer-nav{gap:16px}
   .footer-nav a{display:inline-block;padding:6px 0}
-  .toast{left:12px;right:12px;bottom:14px;transform:none;text-align:center}
+  .footer-icp{font-size:.66rem;text-align:left;margin-top:2px}
 
-  /* 11) 站外主页：触控区撑到 ~60px 以上，超长账号串再收一档字号 */
+  /* 6) 站外主页：触控区撑到 ~60px 以上，超长账号串再收一档字号 */
   .link-card{padding:18px 0}
   .link-name{font-size:1.35rem}
   .link-handle{font-size:.66rem}
   .section-note{font-size:.72rem}
 
-  /* 12) 超窄屏（≤360px，如 iPhone SE）：再收一档，避免挤压 */
+  /* 7) 超窄屏（≤360px，如 iPhone SE）：再收一档，避免挤压 */
   @media(max-width:360px){
     .hero-title{font-size:1.95rem}
-    .card{grid-template-columns:36px minmax(0,1fr);gap:10px}
     .nav{gap:16px}
-    .toolbar .input,.toolbar .btn{flex:1 1 auto}
   }
 }

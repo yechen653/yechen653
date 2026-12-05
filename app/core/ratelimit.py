@@ -2,7 +2,7 @@
 """接口限流：本项目 Redis 的第二个用途（阶段17）。
 
 和 core/cache.py 的分工（同样是 Redis，但目的不同）：
-    cache.py     管"浏览量防刷"——业务语义：同一 IP 看同一篇只算一次（统计）
+    cache.py     管 Redis 连接与健康检查（/health/redis）
     ratelimit.py 管"接口限流"  ——安全语义：同一 IP 在窗口内最多调 N 次（闸门）
 
 为什么限流要用 Redis？
@@ -27,8 +27,8 @@ logger = logging.getLogger(__name__)
 # 固定窗口计数器：一条 Lua 脚本里完成 INCR + 首次设过期。
 #
 # 为什么用 Lua，而不是分两句 redis_client.incr() / .expire()？
-#   —— 和 cache.py 的 `SET NX EX` 是同一个道理：
-#      【别把"读 → 判断 → 写"拆成两步】，中间的缝隙会被并发钻进去。
+#   —— 和所有"读 → 判断 → 写"的计数场景一样：
+#      【别把它拆成两步】，中间的缝隙会被并发钻进去。
 #      Lua 脚本在 Redis 里【原子执行】（Redis 单线程跑脚本），两条命令之间不会被打断。
 #
 # 语义：
@@ -56,7 +56,7 @@ def hit(key: str, *, limit: int, window: int) -> tuple[bool, int]:
 
     key 由调用方拼好（含 scope 和来源标识），例如 "rl:auth:token:1.2.3.4"。
 
-    Redis 不可用时 **fail-open（放行）** —— 和浏览量防刷同一取舍：
+    Redis 不可用时 **fail-open（放行）** —— 和其他旁路依赖同一取舍：
         限流是"锦上添花"的防护，绝不能因为它挂了就让登录直接 500。
         （真要 fail-closed 的是"支付去重"这类，不是"登录限流"。
          判据永远是"哪种错更严重"，而不是哪种写法顺手。）

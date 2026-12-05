@@ -13,8 +13,7 @@
      · 按 (墨色 × 粗细档) 分桶，所有 <path d> 只在 mount() 生成一次，
        演出期间 setAttribute('d') 次数为 0。
 
-   演出用的"构造线"不在这里：它只在揭幕期间存在，由 intro.js 按页面
-   真实边线现算坐标，演完就拆掉。本文件只负责那张静态油画。
+   开场演出已整体移除：本层只负责那张静态油画 + 差速旋涡环常驻动效。
    ============================================================ */
 (function () {
   'use strict';
@@ -58,10 +57,7 @@
   var rings = [], baseLayer = null;
   var COMP = null, disposers = [], resizeRaf = 0, resizeBound = false;
 
-  /* ── 逐笔清单（供揭幕演出的颜料粒子层使用）────────────────────
-     Buckets 每画一笔就往这里记一条：坐标 / 流向角 / 长度 / 墨 / 档 /
-     路径串 / 区域标签。粒子层用它把同一批笔"重新演一遍"——每笔作为
-     独立元素从来源飞到落点，落定后的画面与真画逐像素同源。 */
+  /* ── 逐笔清单（历史演出遗留，现仅保留统计用途）──────────────── */
   var DABS = [];
   function rec(e) { if (DABS.length < 24000) DABS.push(e); }
 
@@ -448,7 +444,7 @@
     });
     rings = made;
 
-    sky = spinSvg;                       /* 兼容 stats / prepare 的引用 */
+    sky = spinSvg;                       /* 兼容 stats 的引用 */
   }
 
   function ensure() { if (!host) mount(); }
@@ -462,7 +458,6 @@
     disposers = [];
     resizeBound = false;
     if (resizeRaf) { cancelAnimationFrame(resizeRaf); resizeRaf = 0; }
-    root.classList.remove('is-intro', 'is-vortex', 'is-lifted');
   }
 
   function onResize() {
@@ -475,19 +470,6 @@
     });
   }
 
-  /* 供 intro.js：拿到同一批节点，不搬树、不重建 path */
-  function prepare() {
-    ensure();
-    return {
-      W: COMP.W, H: COMP.H, comp: COMP,
-      rings: rings, base: baseLayer, sky: sky, host: host,
-      dabs: DABS                          /* 逐笔清单，intro.js 的颜料粒子层从这里取数据 */
-    };
-  }
-  /* 兼容旧调用：新架构无需交接，线条本来就是常驻节点 */
-  function adopt() { return true; }
-  function setIntro(on) { root.classList.toggle('is-intro', !!on); }
-
   function bindResize() { if (!resizeBound) { resizeBound = true; on(window, 'resize', onResize); } }
 
   document.addEventListener('site:themechange', function (ev) {
@@ -499,8 +481,7 @@
   if (root.dataset.theme === 'starry') { ensure(); bindResize(); }
 
   window.StarryCanvas = {
-    ensure: ensure, remove: remove, prepare: prepare, adopt: adopt,
-    setIntro: setIntro, svg: svg,
+    ensure: ensure, remove: remove, svg: svg, flowDir: flowDir,
     inks: INKS, tiers: TIERS, recipes: RECIPES,
     mobile: MOBILE, isMounted: function () { return !!host; },
     stats: function () {

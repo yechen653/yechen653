@@ -3,12 +3,12 @@
 
 和同目录其他文件的区别：
 - `config.py` / `database.py` 是"基础设施"，其中 `get_db` 本身就是一个依赖；
-- 本文件专门放"给接口用的、会被多个路由复用"的依赖：分页参数、当前登录用户。
+- 本文件专门放"给接口用的、会被多个路由复用"的依赖：当前登录用户、客户端 IP、限流。
 
 约定：依赖的返回值通常是"打包好的一组参数"或"查好的一个对象"。
 """
 
-from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -17,32 +17,6 @@ from app.core import ratelimit
 from app.core.database import get_db
 from app.core.security import decode_access_token
 from app.models import User
-
-
-class PaginationParams:
-    """分页参数依赖：把 skip / limit 打包成一个对象。
-
-    接口里一行接上：
-
-        def list_posts(pagination: PaginationParams = Depends(PaginationParams)):
-            ...
-            pagination.skip / pagination.limit
-
-    为什么用"类"而不是"函数"？
-        函数只能 return 一个值，想回两个就得塞进 dict（`commons["skip"]` 读起来别扭）；
-        用类可以直接 `commons.skip`，编辑器还能补全。
-    """
-
-    def __init__(
-        self,
-        # Query(...) 的写法和直接写在接口里一模一样 —— 依赖的参数同样走参数解析规则，
-        # 所以默认值、校验规则、description 全都会自动出现在 /docs 上。
-        skip: int = Query(0, ge=0, description="跳过前几条，不能为负"),
-        limit: int = Query(2, ge=1, le=50, description="每页条数，1~50"),
-    ) -> None:
-        # self.xxx = 把参数存到对象上，接口里用 pagination.skip 取出来
-        self.skip = skip
-        self.limit = limit
 
 
 # ============================================================
@@ -104,7 +78,7 @@ def get_current_active_user(current_user: User = Depends(get_current_user)) -> U
     """在"已登录"的基础上再加一条：账号必须是启用状态。
 
     为什么拆成两层？
-        有的接口只要求"登录"（比如看自己的资料），有的要求"账号可用"（比如发文章）。
+        有的接口只要求"登录"（比如看自己的资料），有的要求"账号可用"（比如发布内容）。
         拆开后两种场景各取所需，不用写重复逻辑。
     """
     if not current_user.is_active:

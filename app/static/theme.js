@@ -1,11 +1,9 @@
 /* ============================================================
    theme.js — 主题设置键、切换与持久化
    ------------------------------------------------------------
-   主题是【持久状态】，揭幕演出是【一次性事件】，两者必须解耦：
-     · 本文件只负责 data-theme、localStorage、设置面板
-     · 演出由 intro.js 监听 site:themechange 自行决定播不播
-   所以演出失败、被跳过、或用户关了动效，主题依然正确。
-
+   主题是【持久状态】。开场演出已整体移除，星月夜切换后直接呈现
+   静态成品画，因此本文件只负责：
+     · data-theme、localStorage、设置面板
    首帧防白闪不在这里：head 里有一段内联同步脚本，在样式生效前
    就写好 data-theme。外部脚本加载完才设属性的话，会先闪一下白底。
    ============================================================ */
@@ -86,33 +84,14 @@
     b.appendChild(mark);
     panel.appendChild(b);
 
-    b.addEventListener('click', function () { setTheme(item.id, true); });
+    b.addEventListener('click', function () { setTheme(item.id); });
     optionEls.push({ el: b, mark: mark, id: item.id });
   });
 
   var foot = document.createElement('div');
   foot.className = 'theme-panel-foot';
   foot.appendChild(text('p', 'theme-hint', T.hint || ''));
-  var replay = text('button', 'theme-replay', T.replay || '重播');
-  replay.type = 'button';
-  foot.appendChild(replay);
   panel.appendChild(foot);
-
-  /* 重播：已经停在星月夜时，再点一次「星月夜」就是这个动作。
-     单独抽出来是因为设置面板里的选项与底部按钮都走同一条路，
-     否则选项在"当前项"状态下就是个死键。
-     演出进行中也允许点 —— intro.js 会等这一轮拆台完成后再从第一幕重来，
-     这样按钮不会变成"灰了八秒钟"的死键。 */
-  function replayIntro() {
-    if (current !== 'starry' || reduceMotion()) return false;
-    closePanel();
-    document.dispatchEvent(new CustomEvent('site:themechange', {
-      detail: { from: 'starry', to: 'starry', replay: true, play: true }
-    }));
-    return true;
-  }
-
-  replay.addEventListener('click', replayIntro);
 
   /* ── 面板开关 ─────────────────────────────────────────────── */
   function openPanel() {
@@ -134,37 +113,19 @@
   });
 
   /* ── 状态渲染 ─────────────────────────────────────────────── */
-  function introPlaying() {
-    return !!(window.SiteIntro && window.SiteIntro.isPlaying());
-  }
   function render() {
     optionEls.forEach(function (o) {
       var on = o.id === current;
       o.el.setAttribute('aria-pressed', on ? 'true' : 'false');
       o.mark.textContent = on ? (T.current || '使用中') : '';
     });
-    /* 设置键与「重新开场」在演出期间都不锁：演出是在全屏台上跑的，
-       锁住只会让用户以为功能坏了。重复点由 intro.js 排队重来。 */
-    replay.disabled = current !== 'starry';
-    if (introPlaying() && !panel.hidden) closePanel();
   }
   render();
 
   /* ── 切换 ─────────────────────────────────────────────────── */
-  function setTheme(next, play) {
+  function setTheme(next) {
     if (VALID.indexOf(next) < 0) return;
-    /* 点的是当前主题：不要变成死键。星月夜当作"再看一次演出"，
-       Swiss 没有演出，只是收起面板。 */
-    if (next === current) {
-      if (next === 'starry' && play !== false) replayIntro();
-      else closePanel();
-      return;
-    }
-    /* 演出进行中切走：先让演出收尾还原页面，再换主题 ——
-       否则画层被直接摘掉，演出还在往已经不在文档里的节点上写字。 */
-    if (introPlaying() && window.SiteIntro && window.SiteIntro.stop) {
-      window.SiteIntro.stop();
-    }
+    if (next === current) { closePanel(); return; }
     var prev = current;
     current = next;
     root.dataset.theme = next;
@@ -172,11 +133,11 @@
     closePanel();
     render();
     document.dispatchEvent(new CustomEvent('site:themechange', {
-      detail: { from: prev, to: next, play: play !== false }
+      detail: { from: prev, to: next }
     }));
   }
 
-  /* 切回 Swiss 不做揭幕：编辑主义的即时感靠一个短淡入就够 */
+  /* 切回 Swiss 用一个短淡入补即时感（尊重减弱动效偏好）。 */
   document.addEventListener('site:themechange', function (ev) {
     if (ev.detail.to === 'swiss' && !reduceMotion() && document.body.animate) {
       document.body.animate([{ opacity: .55 }, { opacity: 1 }],
@@ -184,12 +145,8 @@
     }
   });
 
-  /* intro.js 播放期间锁住设置键；结束后恢复 */
-  document.addEventListener('site:intro', render);
-
   window.SiteTheme = {
     get: function () { return current; },
-    set: setTheme,
-    isPlaying: introPlaying
+    set: setTheme
   };
 })();

@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["health"])
 
-# /docs 里给这个接口标出"可能返回 503"（写法同 posts.py 的 NOT_FOUND）
+# /docs 里给这个接口标出"可能返回 503"
 UNAVAILABLE = {503: {"description": "Redis 不可用"}}
 
 
@@ -55,8 +55,8 @@ def health_db(db: Session = Depends(get_db)):
 def health_redis():
     """对 Redis 发 PING → 翻译成 200 或 503。
 
-    为什么失败要回 503（而不是像防刷那样 fail-open 放行）？
-        · 防刷在【请求链路上】：Redis 挂了也不该让用户看不了文章 → fail-open；
+    为什么失败要回 503（而不是像限流那样 fail-open 放行）？
+        · 限流在【请求链路上】：Redis 挂了也不该让登录直接 500 → fail-open；
         · 健康检查是【专门来问"你还好吗"的】：职责就是如实回答。
           如果失败也回 200 + {"redis": "degraded"}，监控 / 负载均衡会以为一切正常 ——
           等于把"我不健康"藏起来，这接口就白做了。

@@ -28,8 +28,8 @@ from app.core.config import settings
 from app.core.database import Base
 
 # 这一行【看着像没用，但绝对不能删】：
-#     Python 只有在 import 模块时，才会执行里面的 `class Post(Base)` 那句；
-#     而只有执行了它，posts 表的定义才会注册进 Base.metadata。
+#     Python 只有在 import 模块时，才会执行里面的 `class User(Base)` 那句；
+#     而只有执行了它，users 表的定义才会注册进 Base.metadata。
 #     少了这句，Alembic 拿到的是一本空白目录，会告诉你"没有检测到任何变化"——
 #     这不是它出了 bug，是它真的没"看见"你的表。
 import app.models  # noqa: F401

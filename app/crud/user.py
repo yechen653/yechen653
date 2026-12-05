@@ -49,8 +49,7 @@ def create(
         这样明文 password 一进入 service 就被哈希掉，
         不会以任何形式溜到 crud / 写入数据库。
 
-    为什么 username / email 不像 PostCreate 那样用 `data: dict`？
-        Post 那边的 `data` 是 Pydantic 的 `model_dump()` —— 一个通用 dict。
+    为什么 username / email 不打包成 `data: dict`？
         User 这边只有三个字段，直接作为关键字参数传更清晰，
         签名本身就告诉你"这一层关心这三个值"。
     """

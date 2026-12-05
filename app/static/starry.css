@@ -1,13 +1,13 @@
 /* ============================================================
-   starry.css — 星月夜主题 + 主题系统 UI + 揭幕演出层
+   starry.css — 星月夜主题 + 主题系统 UI + 常驻油画层
    ------------------------------------------------------------
    本文件只做三件事，都不碰 HTML 骨架与展示内容：
      1) [data-theme="starry"] 覆盖 swiss.css 的语义色板
      2) 主题设置键 / 面板（两套主题共用，随变量自适应）
-     3) 常驻油画层 + 揭幕演出的分层舞台
+     3) 常驻油画层（短笔触 SVG + 差速旋涡环）
 
-   背景里的旋涡不再由 repeating-radial-gradient 画规整同心圆，
-   改由 starry-canvas.js 生成的断续短弧笔触承担，位置共用
+   开场演出已整体移除：这里只保留常驻画面与阅读态 / 减弱动效。
+   背景旋涡由 starry-canvas.js 生成的断续短弧笔触承担，位置共用
    --moon-x / --vortex-x 等由 JS 写入的构图变量。
    ============================================================ */
 
@@ -38,14 +38,10 @@
   --field-meta:rgba(242,237,224,.70);
   --field-note:#8fb4e6;
   --field-role:#a8c9f0;
-  --field-flag:#ffb45c;
-  --field-pill-bg:rgba(242,201,76,.12);
-  --field-pill-fg:#f2c94c;
   --field-rule:rgba(242,237,224,.11);
   --btn-bg:#f2c94c;
   --btn-fg:#10233f;
   --paint-opacity:.66;
-  --paint-opacity-reading:.26;
 }
 
 /* 夜空铺底放在 html 上：整张 canvas 是同一张渐变，长页面滚动不出现接缝。
@@ -64,31 +60,21 @@
 :root[data-theme="starry"] body{position:relative;z-index:0;background:transparent}
 
 :root[data-theme="starry"] .footer-word{color:var(--footer-word)}
-:root[data-theme="starry"] .card:hover,
 :root[data-theme="starry"] .link-card:hover,
 :root[data-theme="starry"] .widget-list li:hover{background:var(--shade)}
-:root[data-theme="starry"] .prose p,
-:root[data-theme="starry"] .content{color:var(--fg)}
+:root[data-theme="starry"] .prose p{color:var(--fg)}
 
 /* ── 1b. 字段质感 ────────────────────────────────────────────── */
 :root[data-theme="starry"] .link-no,
-:root[data-theme="starry"] .entry-num,
-:root[data-theme="starry"] .widget-list li::before{
+:root[data-theme="starry"] .widget-list li::before,
+:root[data-theme="starry"] .skill-list li::before{
   text-shadow:0 0 10px rgba(242,201,76,.45);
 }
 :root[data-theme="starry"] .link-role{letter-spacing:.1em}
-:root[data-theme="starry"] .pill{padding:2px 7px;border:1px solid rgba(242,201,76,.30)}
-:root[data-theme="starry"] .draft-flag{padding:1px 6px;border:1px solid rgba(255,180,92,.55)}
-:root[data-theme="starry"] .btn:hover{background:#ffe08a;color:#10233f;border-color:#ffe08a}
-:root[data-theme="starry"] .btn.ghost{background:var(--surface);color:var(--fg)}
-:root[data-theme="starry"] .btn.ghost:hover{background:var(--shade);color:var(--accent)}
-:root[data-theme="starry"] .btn.danger{background:var(--field-flag);border-color:var(--field-flag);color:#10233f}
 :root[data-theme="starry"] .widget-list li:hover,
-:root[data-theme="starry"] .card:hover,
 :root[data-theme="starry"] .link-card:hover{background:rgba(46,92,147,.22)}
 :root[data-theme="starry"] .hero-meta{border-left-color:var(--field-kicker)}
 :root[data-theme="starry"] .prose a{border-bottom-color:var(--field-kicker)}
-:root[data-theme="starry"] code{color:var(--field-index)}
 
 /* ── 2. 主题设置键 / 面板 ────────────────────────────────────── */
 .theme-switcher{position:relative;display:inline-flex;align-items:center;flex:0 0 auto}
@@ -155,16 +141,14 @@ body[data-page="profile"] .masthead-inner .nav{margin-left:auto}
 
 @media(max-width:560px){
   .theme-btn{width:40px;height:40px;min-height:40px}
-  /* 手机上设置键紧贴右边界，面板必须以它的右缘为锚向左展开。
-     曾经写成 right:auto;left:auto，面板退回到静态位置再往右长 248px，
-     整块跑到屏幕外：点不到「重新开场」，选项也点不到。 */
+  /* 手机上设置键紧贴右边界，面板必须以它的右缘为锚向左展开。 */
   .theme-panel{top:calc(100% + 8px)}
   .theme-switcher{order:2}
 }
 
 /* ── 3. 常驻油画层 ─────────────────────────────────────────────
    所有 <path d> 由 starry-canvas.js 一次性生成。这里只负责
-   层叠、多旋转点的差速公转、以及阅读态 / 演出态的暂停。 */
+   层叠、多旋转点的差速公转、以及阅读态 / 减弱动效的暂停。 */
 .starry-canvas{
   position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
   opacity:var(--paint-opacity);transition:opacity .5s ease;
@@ -172,12 +156,11 @@ body[data-page="profile"] .masthead-inner .nav{margin-left:auto}
 :root[data-theme="swiss"] .starry-canvas{display:none}
 .starry-canvas svg{position:absolute;inset:0;width:100%;height:100%}
 .starry-spin{will-change:transform}
-:root.is-lifted .starry-canvas{z-index:9992;opacity:1;transition:none}
 
-.sky-base,.v-ring{transition:opacity calc(.7s * var(--intro-pace,1)) ease}
+.sky-base,.v-ring{transition:opacity .7s ease}
 .ink-path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 /* 每个旋转点一个 <g>，周期由 --orbit 决定，内圈更快 → 差速涡旋。
-   data-dir=-1 用 reverse 反向；演出 ④ 阶段切到一次性 intro-orbit。 */
+   data-dir=-1 用 reverse 反向。 */
 .v-ring{
   transform-box:view-box;
   animation-name:orbit;
@@ -188,148 +171,12 @@ body[data-page="profile"] .masthead-inner .nav{margin-left:auto}
 }
 .v-ring[data-dir="-1"]{animation-direction:reverse}
 @keyframes orbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@keyframes intro-orbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 
-:root.is-intro .v-ring{animation-play-state:paused}
-:root.is-vortex .v-ring{
-  animation-name:intro-orbit;
-  animation-duration:calc(1.15s * var(--intro-pace,1));
-  animation-iteration-count:1;
-  animation-play-state:running;
-}
-
-/* ── 4. 揭幕演出的分层舞台 ─────────────────────────────────────
-   画板(9990) → 夜盘(9991) → 常驻画(9992) → 迸发笔触(9994) → UI(9999)。
-   画板和夜盘都压在画层【下面】：画层本身没有底色（页面自己的夜色透上
-   来），所以第 ① 幕看到的是奶油画板，第 ⑤ 幕夜空从月心漫上来把画板
-   换掉，笔触全程在上面，不会被任何遮罩盖住。 */
-
-/* 画板：开场那张奶油纸。带极细的纸纹（两向 1px 栅格）和中心提亮，
-   避免大片纯色在屏幕上读成"没加载出来"。 */
-.intro-paper{
-  position:fixed;inset:0;z-index:9990;
-  pointer-events:none;
-  background-color:#efe9dc;
-  /* 纸纹：原来是 1px/4px 的 repeating-linear-gradient。这种细网格在合成层
-     被逐帧重采样时会起摩尔纹 —— 整片奶油纸看起来在抖。换成一次性光栅的
-     噪声颗粒：没有周期性，不会跟像素栅格打架。 */
-  background-image:
-    url("data:image/svg+xml;charset=utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.05'/></svg>"),
-    radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.5),rgba(160,140,105,.12) 100%);
-  opacity:0;transition:opacity calc(.45s * var(--intro-pace,1)) ease;
-}
-.intro-paper.is-in{opacity:1}
-.intro-paper.is-fade{opacity:0}
-
-/* 点击接收层：演出期间铺满全屏，点任意位置 = 跳过。
-   压在颜料 canvas（9993）之上、跳过按钮（9999）之下。 */
-.intro-catch{
-  position:fixed;inset:0;z-index:9998;background:transparent;cursor:pointer;
-}
-/* 夜盘不再是 DOM 元素（曾经是一个 320px 位图被 transform 放大十几倍，
-   渐变色带会随缩放漂移 —— 整块背景看起来在爬）。现在由 intro.js 在颜料
-   canvas 里按屏幕分辨率逐帧画径向渐变，半径与生长波同一条曲线。 */
-
-/* ── 颜料粒子层（揭幕演出专用，演完即拆）────────────────────
-   这是一张 canvas，不是 SVG 容器：会飞的颜料全部每帧整层重画，
-   不用几百个 SVG 元素 + CSS transform（那会引发整层重光栅、图层驱逐、
-   抗锯齿跳动，实测就是"闪烁 + 凭空出现"）。 */
-   第②幕的构造线 / 种子与第④幕的所有颜料单元都画在这一层。
-   全部单元的运动是构建期写好的 CSS transform / opacity 关键帧：
-     · ln-p        第②幕的彩色构造线与种子：dasharray 收笔式起笔，
-                   一条画到 80% 才起下一条（ink-draw 的排期延迟）
-     · gk/gk-i     A 路构造线段：外层绕涡心公转 ≥195°（引擎转速），
-                   内层滑向自己的流场格子并缩放升档成颜料
-     · pk-fly      B 路格子 / 星：出生点压在月沿，rotate+translate
-                   两段矩阵插值出螺线，甩向落点
-     · pk-spin     月盘象限 / 月晕带 / 涡环扇区：绕所属中心旋入，
-                   中心们旋转时逐渐完善自身
-     · pk-a        A 路的归宿格子：等构造线段落进格子后原地显影，
-                   同位同色交叉淡替
-   演出期 setAttribute('d') = 0，主线程零逐帧写入。 */
-.intro-paint{
-  position:fixed;inset:0;width:100%;height:100%;z-index:9993;
-  pointer-events:none;overflow:visible;
-  transition:opacity calc(.45s * var(--intro-pace,1)) ease;
-}
-.intro-paint.is-swap{opacity:0}
-
-/* 演出层：.intro-sketch 放第②幕的起笔线与种子（静态 SVG），
-   .intro-paint 是所有会飞的颜料（一张 canvas，每帧整层重画）。 */
-.intro-sketch{
-  position:fixed;inset:0;width:100%;height:100%;z-index:9992;
-  pointer-events:none;overflow:visible;
-  transition:opacity calc(.45s * var(--intro-pace,1)) ease;
-}
-.intro-sketch.is-swap{opacity:0}
-
-.ln-p{
-  fill:none;stroke-linecap:round;stroke-linejoin:round;
-  stroke-dasharray:var(--len);stroke-dashoffset:var(--len);
-  animation:ink-draw var(--ink-dur) cubic-bezier(.42,.06,.32,1) var(--ink-delay) forwards,
-            ln-thick .55s ease var(--thick-delay,99999ms) forwards;
-}
-@keyframes ink-draw{to{stroke-dashoffset:0}}
-@keyframes ln-thick{to{stroke-width:var(--tw,2)}}
-
-.gk{transform-box:view-box;transform-origin:var(--ax) var(--ay)}
-/* A 路飘带的运动不在 CSS：tickRibbons 逐帧重算 d（每帧 ~44 条小路径），
-   宽度渐粗仍走 CSS 过渡；其余单元全部是合成器关键帧 */
-
-/* 种子：涡环纺完、月盘长成后淡出让位 */
-.seed-g{animation:seed-fade .45s ease var(--fd-delay,99999ms) both}
-.seed-moon-fill{opacity:0;animation:seed-fill .24s ease var(--fill-delay,99999ms) both}
-@keyframes seed-fill{to{opacity:.94}}
-.seed-mark{opacity:0;animation:mark-in .3s ease var(--fill-delay,99999ms) both}
-@keyframes mark-in{to{opacity:.5}}
-@keyframes seed-spin{to{transform:rotate(360deg)}}
-@keyframes seed-fade{to{opacity:0}}
-
-/* 颜料单元：末帧都是 identity，落定即真画。
-   will-change 把每个单元提成合成层 —— 否则 SVG 子元素的 transform
-   动画会逐帧在主线程整层重绘（实测幕④前段掉到 27fps、观感就是闪烁）。 */
-.pk{opacity:0}
-/* 飞行单元的变换原点必须是【自身中心】（fill-box）：以月心为原点时，
-   离月最远的左侧格子要在大原点 + 小数缩放上做合成层光栅，那正是
-   "最左边元素闪烁"的来源。改成自身中心后光栅尺寸稳定，只做平移 +
-   轻微自转 + 长大。 */
-.pk-fly{transform-box:fill-box;transform-origin:50% 50%;
-  animation:paint-fly var(--fl-dur) cubic-bezier(.42,.08,.3,1) var(--fl-delay) both;}
-.pk-spin{transform-box:view-box;
-  animation:paint-spin var(--sp-dur) cubic-bezier(.4,.06,.3,1) var(--sp-delay) both;}
-.pk-a{animation:pk-in var(--in-dur) ease var(--in-delay) both}
-.star-part{opacity:0;animation:star-ignite .32s ease var(--ig-delay,99999ms) both;
-  will-change:opacity}
-@keyframes paint-fly{
-  0%{transform:translate(var(--vx0),var(--vy0)) scale(.55);opacity:0}
-  22%{opacity:var(--op,1)}
-  100%{transform:translate(0,0) scale(1);opacity:var(--op,1)}
-}
-@keyframes paint-spin{
-  0%{transform:rotate(var(--a0));opacity:0}
-  22%{opacity:var(--op,1)}
-  100%{transform:rotate(0deg);opacity:var(--op,1)}
-}
-@keyframes pk-in{from{opacity:0}to{opacity:var(--op,1)}}
-@keyframes star-ignite{from{opacity:0}to{opacity:var(--op,1)}}
-
-.intro-ui{position:fixed;inset:0;z-index:9999;pointer-events:none}
-.intro-ui>button{pointer-events:auto}
-
-.intro-skip{
-  position:absolute;right:18px;bottom:18px;
-  padding:9px 14px;border:1px solid rgba(16,35,63,.5);border-radius:0;
-  background:rgba(239,233,220,.85);color:#10233f;
-  font:700 .72rem/1.2 var(--text,sans-serif);letter-spacing:.1em;
-}
-.intro-skip:hover{background:#f2c94c}
-
-/* ── 5. 三维空间层（仅星月夜 + 展示态） ───────────────────────
+/* ── 5. 三维空间层（仅星月夜 + 展示态）───────────────────────
    页面本身不建模：文字仍是真实 HTML。这里只做两件事 ——
      · 给几个容器加 perspective，让子元素能沿 Z 轴分层；
      · 用 --px / --py（鼠标归一化位置，由 starry-3d.js 每帧写一次
-       根变量）驱动极小幅度的 rotateX / rotateY，形成视差。
-   位移都压在 4~18px 的 Z 上，文字不会被放大到发虚。 */
+       根变量）驱动极小幅度的 rotateX / rotateY，形成视差。 */
 :root.is-3d .masthead,
 :root.is-3d .hero,
 :root.is-3d .layout,
@@ -354,41 +201,20 @@ body[data-page="profile"] .masthead-inner .nav{margin-left:auto}
 :root.is-3d .layout > .sidebar{--dz:14px}
 :root.is-3d .site-footer > *{--dz:4px}
 
-/* 卡片与链接卡：悬停抬离画面，按下压回 —— "实体面板"的反馈 */
-:root.is-3d #list,
+/* 链接卡：悬停抬离画面，按下压回 —— "实体面板"的反馈 */
 :root.is-3d .link-grid{perspective:1100px}
-:root.is-3d #list .card,
 :root.is-3d .link-card{
   transition:transform .28s cubic-bezier(.2,.7,.2,1),background .2s ease;
 }
-:root.is-3d #list .card:hover{transform:translateZ(16px)}
 :root.is-3d .link-card:hover{transform:translateZ(12px)}
-:root.is-3d .btn:active{transform:translateZ(-3px) scale(.985)}
 :root.is-3d .theme-panel{transform:translateZ(26px)}
 
-/* 设置面板必须能压住后面的 .hero。
-   is-3d 给 .masthead 加了 perspective —— 它自身因此成为层叠上下文，
-   面板里的 z-index 再高也出不了这一层；而 .hero 是它的兄弟、又自带
-   perspective（同样是层叠上下文）且排在后面，于是实打实地画在面板
-   【上面】：面板看得见（hero 背景透明），点击却全部落在 .hero 上，
-   被"点外面关面板"的逻辑顺手关掉 —— 这就是「重新开场点了没反应」。 */
+/* 设置面板必须能压住后面的 .hero（is-3d 让 .masthead 成为层叠上下文）。 */
 :root.is-3d .masthead{position:relative;z-index:60}
 
-
-/* ── 6. 阅读态 / 减弱动效 ────────────────────────────────────── */
-:root[data-view="reading"] .starry-canvas{opacity:var(--paint-opacity-reading)}
-:root[data-view="reading"] .v-ring{animation-play-state:paused}
-/* 阅读态纵深归零：.is-3d 由 starry-3d.js 摘除，这里再兜一层 */
-:root[data-view="reading"] .masthead-inner,
-:root[data-view="reading"] .hero > *,
-:root[data-view="reading"] .layout > main,
-:root[data-view="reading"] .layout > .sidebar,
-:root[data-view="reading"] .site-footer > *{transform:none}
-
+/* ── 6. 减弱动效 ─────────────────────────────────────────────── */
 @media(prefers-reduced-motion:reduce){
   .v-ring{animation:none}
-  .intro-paper{transition:none}
-  .ln-p,.pk,.star-part,.seed-g,.seed-moon-fill,.seed-mark{animation:none;opacity:1;transform:none}
   :root.is-3d .masthead-inner,
   :root.is-3d .hero > *,
   :root.is-3d .layout > main,

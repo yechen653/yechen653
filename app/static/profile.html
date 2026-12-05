@@ -24,9 +24,9 @@
 (function(){try{var t=localStorage.getItem('blog.theme');
 if(t==='starry'||t==='swiss')document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
-<link rel="stylesheet" href="/static/swiss.css?v=20261109-paint11">
-<link rel="stylesheet" href="/static/starry.css?v=20261109-paint11">
-<script src="/static/site-config.js"></script>
+<link rel="stylesheet" href="/static/swiss.css?v=20261128-static4">
+<link rel="stylesheet" href="/static/starry.css?v=20261128-static4">
+<script src="/static/site-config.js?v=20261128-static4"></script>
 </head>
 <body data-page="profile">
 
@@ -38,7 +38,6 @@ if(t==='starry'||t==='swiss')document.documentElement.dataset.theme=t;}catch(e){
     <a class="brand" href="/" data-bind="displayName"></a>
     <nav class="nav" aria-label="主导航">
       <a class="nav-link" href="/" aria-current="page" data-bind="nav.profileLabel"></a>
-      <a class="nav-link" href="/static/" data-bind="nav.blogLabel"></a>
     </nav>
   </div>
 </header>
@@ -54,22 +53,22 @@ if(t==='starry'||t==='swiss')document.documentElement.dataset.theme=t;}catch(e){
 
   <!-- ── 主栏 ─────────────────────────────────────────────── -->
   <main id="main">
-    <h2 class="section-label" data-bind="profile.labels.about"></h2>
-    <div class="prose" data-rich="profile.about"></div>
+    <!-- 专业技能：两组清单。每条是一整句描述，所以用 .skill-list（自然换行），
+         与短标签用的 .widget-list 区分。分组标题同样来自配置，不硬编码文案。 -->
+    <h2 class="section-label" style="margin-top:40px" data-bind="profile.labels.skills"></h2>
+    <ol class="skill-list" data-repeat="profile.skills.backend" data-template="tpl-skill"></ol>
+    <h3 class="skill-subhead" data-bind="profile.labels.skillsAi"></h3>
+    <ol class="skill-list" data-repeat="profile.skills.ai" data-template="tpl-skill"></ol>
 
-    <h2 class="section-label" style="margin-top:40px" data-bind="profile.labels.stack"></h2>
-    <ol class="widget-list" data-repeat="profile.stack" data-template="tpl-stack"></ol>
+    <!-- 项目实践：每个项目一张卡，编号 / 名称 / 描述 / 前台与后台链接全部来自配置。 -->
+    <h2 class="section-label" style="margin-top:40px" data-bind="profile.labels.projects"></h2>
+    <div class="project-list" data-repeat="profile.projects" data-template="tpl-project"></div>
 
     <!-- 站外主页：3 列硬分隔线索引。行结构在下方 <template> 里，
          编号 / 名称 / 职能 / 账号 / 地址全部来自配置。 -->
     <h2 class="section-label" style="margin-top:40px" data-bind="profile.labels.links"></h2>
     <p class="section-note" data-bind="profile.linksNote"></p>
     <div class="link-grid" data-repeat="profile.links" data-template="tpl-link"></div>
-
-    <p style="margin-top:32px">
-      <a class="widget widget--back" href="/static/"
-         data-bind="profile.cta.text" data-bind-attr="href:profile.cta.href"></a>
-    </p>
   </main>
 
   <!-- ── 侧栏 ─────────────────────────────────────────────── -->
@@ -89,16 +88,20 @@ if(t==='starry'||t==='swiss')document.documentElement.dataset.theme=t;}catch(e){
     <p>© <span id="year"></span> <span data-bind="displayName"></span></p>
     <ul class="footer-nav">
       <li><a href="/" data-bind="nav.profileLabel"></a></li>
-      <li><a href="/static/" data-bind="nav.blogLabel"></a></li>
     </ul>
+    <!-- 备案号：文本与跳转地址都来自 site-config.js 的 icp，链接在新标签页打开 -->
+    <p class="footer-icp">
+      <a data-bind="icp.text" data-bind-attr="href:icp.href"
+         target="_blank" rel="noopener noreferrer"></a>
+    </p>
   </div>
 </footer>
 
 <noscript><p class="wrap">本页内容由站点配置渲染，需要启用 JavaScript。</p></noscript>
 
 <!-- ── 视图模板：结构归 HTML，数据归 site-config.js ─────────── -->
-<template id="tpl-stack">
-  <li><span class="item"><span data-field="name"></span><span class="count" data-field="note"></span></span></li>
+<template id="tpl-skill">
+  <li><span class="skill-text" data-field="text"></span></li>
 </template>
 
 <template id="tpl-link">
@@ -111,15 +114,28 @@ if(t==='starry'||t==='swiss')document.documentElement.dataset.theme=t;}catch(e){
   </a>
 </template>
 
-<script src="/static/site.js?v=20261109-paint11"></script>
+<template id="tpl-project">
+  <article class="project-card">
+    <span class="project-no" data-field="no"></span>
+    <div class="project-body">
+      <h3 class="project-name" data-field="name"></h3>
+      <p class="project-desc" data-field="desc"></p>
+      <p class="project-links">
+        <a class="project-link" target="_blank" rel="noopener noreferrer" data-field-href="frontUrl"><span data-field="frontLabel"></span> ↗</a>
+        <a class="project-link" target="_blank" rel="noopener noreferrer" data-field-href="adminUrl"><span data-field="adminLabel"></span> ↗</a>
+      </p>
+    </div>
+  </article>
+</template>
 
-<!-- 主题切换（持久状态）→ 常驻油画层（主题的一部分）→ 三维月面 / 视差层
-     → 揭幕演出（一次性事件）。按依赖顺序加载：canvas 在首屏就画好静态画，
-     starry-3d 提供球面月与迸发笔触，intro 编排五幕并把月亮接过来。 -->
-<script src="/static/theme.js?v=20261109-paint11"></script>
-<script src="/static/starry-canvas.js?v=20261109-paint11"></script>
-<script src="/static/starry-3d.js?v=20261109-paint11"></script>
-<script src="/static/intro.js?v=20261109-paint11"></script>
+<script src="/static/site.js?v=20261128-static4"></script>
+
+<!-- 主题切换（持久状态）→ 常驻油画层（主题的一部分）→ 视差层。
+     按依赖顺序加载：canvas 在首屏就画好静态厚涂画，starry-3d 提供指针视差。
+     开场演出已整体移除，星月夜直接呈现最终成品画。 -->
+<script src="/static/theme.js?v=20261128-static4"></script>
+<script src="/static/starry-canvas.js?v=20261128-static4"></script>
+<script src="/static/starry-3d.js?v=20261128-static4"></script>
 
 </body>
 </html>

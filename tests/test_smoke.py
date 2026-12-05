@@ -38,8 +38,8 @@ def test_openapi_is_available(client):
 
 
 def test_static_page_is_mounted(client):
-    """阶段13 挂的静态页面在（html=True 让访问目录就返回 index.html）。"""
-    resp = client.get("/static/")
+    """静态资源挂载正常（个人页依赖 /static 下的样式与脚本）。"""
+    resp = client.get("/static/profile.html")
 
     assert resp.status_code == 200
     assert "text/html" in resp.headers["content-type"]
@@ -74,7 +74,7 @@ def test_health_redis_returns_503_when_down(client, broken_redis):
     这是阶段14 的一个设计决定，值得钉在测试里：
         健康检查的职责就是回答"你还好吗"，失败还回 200 的话，
         监控和负载均衡会以为一切正常 —— 这接口就白做了。
-        （对比：浏览量的防刷遇到 Redis 挂掉是**放行**的，fail-open。
+        （对比：限流遇到 Redis 挂掉是**放行**的，fail-open。
           两种相反的选择，取决于"哪种错更严重"。）
     """
     resp = client.get("/health/redis")
@@ -107,16 +107,16 @@ def test_database_override_is_active(client, db):
     这保证了"用接口写、直接查库验证"这种写法一定能看到彼此的数据
     （否则会踩到 MySQL 的 REPEATABLE READ 隔离级别，读到旧快照）。
     """
-    # 用接口创建一篇文章（通过依赖覆盖，它落在测试的这个 session 上）
-    # 这里故意不查库，只看"应用确实在用我们的会话"：能查到刚才那些工厂造的数据。
+    # 这里故意不查库，只看"应用确实在用我们的会话"。
     assert db.bind is not None
 
 
 def test_redis_is_faked(fake_redis):
     """自检：cache 模块里的 redis_client 已经被换成内存版。
 
-    注意断言的是**模块里那个名字**，因为 is_first_seen 内部是直接引用它，
+    注意断言的是**模块里那个名字**：健康检查通过 ping_redis() 间接引用它，
     而不是通过参数拿到的 —— 想替换它，前提就是代码写成了可替换的形状。
+    （限流的 Lua 脚本在测试里是单独替换的，不走这里。）
     """
     assert cache.redis_client is fake_redis
 

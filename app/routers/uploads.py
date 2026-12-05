@@ -1,7 +1,7 @@
 # AI生成
 """表单（Form）与文件上传（File / UploadFile）练习。
 
-这两个不是文章业务的核心，但凡是"客户端发的不是 JSON"的场景都靠它们：
+这两个不是业务核心，但凡是"客户端发的不是 JSON"的场景都靠它们：
 - `Form`：HTML 表单、OAuth2 登录（阶段九的登录接口就用它收 username / password）
 - `File`：上传封面、头像、附件
 

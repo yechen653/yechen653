@@ -38,8 +38,7 @@ from app.core.config import settings
 from app.core.database import Base, get_db
 from app.core.security import hash_password
 from app.main import app
-from app.models import Comment, Post, User
-from app.routers import health as health_module
+from app.models import User
 
 ROOT = Path(__file__).resolve().parent.parent      # blog-api/
 PASSWORD = "secret123"                             # 测试账号统一用这个密码
@@ -209,35 +208,18 @@ def client(db):
 # 四、Redis：这里**要**换成假的
 # ══════════════════════════════════════════════════════════════
 class FakeRedis:
-    """内存版 Redis：只实现测试真正用到的那几个命令。
+    """内存版 Redis：只实现测试真正用到的命令。
 
     【为什么数据库用真的，这里却要造假？】
         判据不是"内部还是外部"，而是——**这条依赖的行为是不是被测对象本身。**
 
         · 数据库里存的是业务数据，外键、级联删除这些**真实行为**正是要测的东西。
-          换成假的就是什么都没测（B.19 那个递归 CASCADE 只有真库能测出来）。
+          换成假的就是什么都没测。
 
-        · Redis 在这里的角色是**旁路**：防刷无非"这次算不算数"，
+        · Redis 在这里的角色是**旁路**：健康检查与限流的计数行为可以隔离，
           而且它自带 TTL —— 意味着**同一个测试隔 60 秒跑两次，结果会不一样**。
           测试必须可重复，所以这一层恰恰应该隔离掉。
-
-        顺带一个好处：假 Redis 能让我们直接断言"key 写进去了吗、写的是什么"，
-        比连真 Redis 再查一遍方便得多。
     """
-
-    def __init__(self) -> None:
-        self.data: dict[str, str] = {}
-
-    def set(self, key, value, nx=False, ex=None):
-        # 只需要模仿 SET ... NX 的返回值约定：
-        #     写成功 → True；被 NX 挡下 → None（注意**不是 False**）
-        if nx and key in self.data:
-            return None
-        self.data[key] = value
-        return True
-
-    def get(self, key):
-        return self.data.get(key)
 
     def ping(self):
         return True
@@ -258,30 +240,21 @@ class BrokenRedis:
 
 
 def _patch_redis(monkeypatch, replacement) -> None:
-    """把项目里所有"持有 redis_client 这个名字"的地方统统换掉。
+    """把项目里"持有 redis_client 这个名字"的地方换掉。
 
     ⚠️ 为什么不能只 patch 一处？—— 因为两句 import 的结果其实不一样：
 
         app/core/cache.py     : redis_client = redis.Redis.from_url(...)   # 定义在这里
-        app/routers/health.py : from app.core.cache import redis_client    # 又把名字绑了一次
+        app/core/health.py    : 通过 ping_redis() 间接使用本模块的全局变量
 
     Python 的 import 不是"起个别名"，而是**在当前模块里新建一个名字，
-    指向同一个对象**。所以改掉 cache.redis_client 之后，health.py 里那个
-    redis_client 依然指着老连接 —— 它早就绑好了，不会跟着变。
+    指向同一个对象**。所以改掉 cache.redis_client 之后，别处早已绑好的名字
+    依然指着老连接 —— 它不会跟着变。
 
     这正是很多人写 mock 时"明明 patch 了却不生效"的根源：
     要改的不是"那个对象"，而是"**那个模块里的那个名字**"。
-    所以 monkeypatch.setattr 的目标必须精确到"哪个模块"。
-
-    本项目受影响的两处：
-        · app.core.cache      —— is_first_seen() 定义在这儿，它内部找的就是本模块的全局变量
-        · app.routers.health  —— 它把名字 import 走了，必须单独换
-
-    （posts.py 里 `from app.core.cache import is_first_seen` 拿的是**函数**，
-      而函数运行时仍然回 cache 模块里找 redis_client，所以不用额外处理 ✓）
     """
     monkeypatch.setattr(cache, "redis_client", replacement)
-    monkeypatch.setattr(health_module, "redis_client", replacement)
 
     # 阶段17：限流用的是"脚本对象"（redis_client.register_script 的产物），
     # 不是 redis_client 本身 —— 所以必须一并替换。
@@ -332,11 +305,10 @@ def broken_redis(monkeypatch):
 # 五、数据工厂：让测试只写它真正关心的字段
 # ══════════════════════════════════════════════════════════════
 # 为什么不直接在各测试里 `db.add(User(...))`？
-#     注册要填 3 个字段、文章 3 个、评论 3 个 id…… 大多数测试压根不关心这些。
+#     注册要填 3 个字段，大多数测试压根不关心这些。
 #     工厂把它们填成"合理的默认值"，测试里只写**这次和默认不同的那部分**：
 #
 #         alice = make_user("alice")                        # 一句一个用户
-#         post  = make_post(alice, published=False)         # 只强调"这是草稿"
 #
 #     好处不只是少打字：**看测试时，注意力会自然落在那个不同的字段上。**
 #
@@ -356,60 +328,6 @@ def make_user(db):
         db.commit()
         db.refresh(user)          # 取回数据库生成的 id / created_at
         return user
-
-    return _make
-
-
-@pytest.fixture
-def make_post(db):
-    """造一篇文章。默认 published=True（多数测试关心的是"看得见的文章"）。"""
-
-    def _make(
-        author: User | None = None,
-        *,
-        title: str = "测试标题",
-        content: str = "测试正文",
-        published: bool = True,
-        **overrides,
-    ) -> Post:
-        post = Post(
-            title=title,
-            content=content,
-            published=published,
-            author_id=author.id if author else None,
-            **overrides,
-        )
-        db.add(post)
-        db.commit()
-        db.refresh(post)
-        return post
-
-    return _make
-
-
-@pytest.fixture
-def make_comment(db):
-    """造一条评论；传了 parent 就是一条回复。"""
-
-    def _make(
-        post: Post,
-        author: User | None = None,
-        *,
-        content: str = "测试评论",
-        parent: Comment | None = None,
-        **overrides,
-    ) -> Comment:
-        comment = Comment(
-            content=content,
-            post_id=post.id,
-            author_id=author.id if author else None,
-            parent_id=parent.id if parent else None,
-            **overrides,
-        )
-        db.add(comment)
-        db.commit()
-        db.refresh(comment)
-        return comment
 
     return _make
 

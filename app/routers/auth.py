@@ -21,9 +21,10 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import get_db
-from app.core.deps import rate_limit
+from app.core.deps import get_current_active_user, rate_limit
 from app.core.security import create_access_token, verify_password
 from app.crud import user as user_crud
+from app.models import User
 from app.schemas import Token, UserCreate, UserRead
 from app.services.user import register_user_unique
 
@@ -112,3 +113,13 @@ def login(
     # 签发 token。subject 放用户名，解出来后再回查数据库，
     # 这样即使中间改了密码/停用了账号，也还能及时拦住。
     return Token(access_token=create_access_token(user.username))
+
+
+@router.get("/me", response_model=UserRead, summary="当前登录用户")
+def me(current_user: User = Depends(get_current_active_user)):
+    """返回 token 对应的用户资料。
+
+    需要登录的接口都靠这条依赖链校验身份；单独暴露一个 /auth/me，
+    既方便前端确认"我是谁"，也让这条链路可以独立验证。
+    """
+    return current_user
