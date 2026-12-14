@@ -53,13 +53,9 @@
     village: { w: [.28,.36,.18,.08, 0,.05,.05, 0 ], t: [.30,.46,.20,.04], run: [2,4], over: .14, gap: .22 }
   };
 
-  var host = null, sky = null, staticSvg = null, spinSvg = null;
-  var rings = [], baseLayer = null;
+  var host = null, staticSvg = null, spinSvg = null;
+  var baseLayer = null;
   var COMP = null, disposers = [], resizeRaf = 0, resizeBound = false;
-
-  /* ── 逐笔清单（历史演出遗留，现仅保留统计用途）──────────────── */
-  var DABS = [];
-  function rec(e) { if (DABS.length < 24000) DABS.push(e); }
 
   function svg(tag, attrs) {
     var el = document.createElementNS(NS, tag);
@@ -178,9 +174,6 @@
     var frag = 'M' + rr(x1) + ' ' + rr(y1) +
                'Q' + rr(mx) + ' ' + rr(my) + ' ' + rr(x2) + ' ' + rr(y2);
     this._bucket(ink, tier).d.push(frag);
-    rec({ x: x, y: y, a: Math.atan2(dy, dx), l: len, k: ink, t: tier,
-          d: frag, g: this.tag, vx: this.cx, vy: this.cy,
-          ri: this.ri, si: this.si });
 
     /* 叠笔：更窄更亮、法向偏移 1~2px 的厚涂堆边 */
     if (rnd() < R.over) {
@@ -192,9 +185,6 @@
                   'Q' + rr(hx + nx * hb) + ' ' + rr(hy + ny * hb) + ' ' +
                   rr(hx + dx * hl / 2) + ' ' + rr(hy + dy * hl / 2);
       this._bucket(hi, 3).d.push(ofrag);
-      rec({ x: hx, y: hy, a: Math.atan2(dy, dx), l: hl, k: hi, t: 3,
-            d: ofrag, g: this.tag, vx: this.cx, vy: this.cy,
-            ri: this.ri, si: this.si });
     }
   };
   Buckets.prototype.flush = function () {
@@ -420,7 +410,6 @@
     host.appendChild(spinSvg);
     document.body.appendChild(host);
 
-    DABS.length = 0;                    /* resize 重画时清单重来 */
     baseLayer = buildBase(COMP, rng(20261108));
     baseLayer.appendChild(buildStars(COMP, 8821));
     staticSvg.appendChild(baseLayer);
@@ -442,18 +431,15 @@
       g.setAttribute('data-dir', v && v.dir < 0 ? '-1' : '1');
       spinSvg.appendChild(g);
     });
-    rings = made;
-
-    sky = spinSvg;                       /* 兼容 stats 的引用 */
   }
 
   function ensure() { if (!host) mount(); }
 
   function remove() {
     if (host && host.parentNode) host.parentNode.removeChild(host);
-    host = null; sky = null; staticSvg = null; spinSvg = null;
+    host = null; staticSvg = null; spinSvg = null;
     baseLayer = null;
-    rings = []; COMP = null;
+    COMP = null;
     disposers.forEach(function (fn) { fn(); });
     disposers = [];
     resizeBound = false;
@@ -479,17 +465,4 @@
   });
 
   if (root.dataset.theme === 'starry') { ensure(); bindResize(); }
-
-  window.StarryCanvas = {
-    ensure: ensure, remove: remove, svg: svg, flowDir: flowDir,
-    inks: INKS, tiers: TIERS, recipes: RECIPES,
-    mobile: MOBILE, isMounted: function () { return !!host; },
-    stats: function () {
-      var chars = 0, paths = 0;
-      if (host) Array.prototype.forEach.call(host.querySelectorAll('path'), function (p) {
-        chars += (p.getAttribute('d') || '').length; paths++;
-      });
-      return { paths: paths, chars: chars, rings: rings.length };
-    }
-  };
 })();

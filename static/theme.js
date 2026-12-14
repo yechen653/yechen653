@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  var KEY = 'blog.theme';
+  var KEY = 'homepage.theme';
   var VALID = ['swiss', 'starry'];
   var C = window.SITE_CONFIG || {};
   var T = C.themes || {};

@@ -130,13 +130,6 @@ body[data-page="profile"] .masthead-inner .nav{margin-left:auto}
   margin-top:12px;padding-top:12px;border-top:1px solid var(--rule);
 }
 .theme-hint{font-size:.66rem;color:var(--muted);line-height:1.5;margin:0}
-.theme-replay{
-  flex:0 0 auto;padding:7px 10px;border-radius:0;
-  border:1px solid var(--border-strong);background:transparent;
-  color:var(--fg);font:inherit;font-size:.68rem;font-weight:700;
-}
-.theme-replay:hover{border-color:var(--accent);color:var(--accent)}
-.theme-replay:disabled{opacity:.4;cursor:not-allowed}
 .theme-btn:disabled{opacity:.45;cursor:not-allowed}
 
 @media(max-width:560px){

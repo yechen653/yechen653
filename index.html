@@ -21,12 +21,12 @@
      外部 theme.js 要等下载执行，那时首帧已经画出来了，会先闪一下白底 Swiss。
      这段是唯一必须内联的脚本，其余逻辑仍走外部文件。 -->
 <script>
-(function(){try{var t=localStorage.getItem('blog.theme');
+(function(){try{var t=localStorage.getItem('homepage.theme');
 if(t==='starry'||t==='swiss')document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
-<link rel="stylesheet" href="/static/swiss.css?v=20261128-static4">
-<link rel="stylesheet" href="/static/starry.css?v=20261128-static4">
-<script src="/static/site-config.js?v=20261128-static4"></script>
+<link rel="stylesheet" href="/static/swiss.css?v=20261214-static5">
+<link rel="stylesheet" href="/static/starry.css?v=20261214-static5">
+<script src="/static/site-config.js?v=20261214-static5"></script>
 </head>
 <body data-page="profile">
 
@@ -128,14 +128,14 @@ if(t==='starry'||t==='swiss')document.documentElement.dataset.theme=t;}catch(e){
   </article>
 </template>
 
-<script src="/static/site.js?v=20261128-static4"></script>
+<script src="/static/site.js?v=20261214-static5"></script>
 
 <!-- 主题切换（持久状态）→ 常驻油画层（主题的一部分）→ 视差层。
      按依赖顺序加载：canvas 在首屏就画好静态厚涂画，starry-3d 提供指针视差。
      开场演出已整体移除，星月夜直接呈现最终成品画。 -->
-<script src="/static/theme.js?v=20261128-static4"></script>
-<script src="/static/starry-canvas.js?v=20261128-static4"></script>
-<script src="/static/starry-3d.js?v=20261128-static4"></script>
+<script src="/static/theme.js?v=20261214-static5"></script>
+<script src="/static/starry-canvas.js?v=20261214-static5"></script>
+<script src="/static/starry-3d.js?v=20261214-static5"></script>
 
 </body>
 </html>
