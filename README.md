@@ -1,56 +1,54 @@
-# 个人主页
+# 叶晨 · 星系个人主页
 
-个人展示页 + 我实现的项目的跳转链接。纯静态站点：没有后端、数据库和构建步骤。
+一个使用 Three.js 和 Vite 制作的沉浸式个人主页。透视相机沿连续的三维航线移动，穿过地球轨道、月球前哨、土星、数据星座、月球表面和深空信标。简介、项目、技术能力、经历和联系方式与航线站点对应。
 
-## 本地预览
+## 本地运行
 
-```bash
-python3 -m http.server 8000
+需要 Node.js 22.12 或更高版本。
+
+```sh
+npm ci
+npm run dev
 ```
 
-打开 <http://127.0.0.1:8000/>。
+构建与本地预览
 
-页面使用 `/static/...` 绝对路径，所以需要通过 HTTP 访问，不能直接双击 `index.html`。
+```sh
+npm run build
+npm run preview
+```
 
-## 用 Docker
+## 操作
 
-```bash
+- 纵向滚动沿航线飞行，左侧站点导航和项目链接会平滑跳转。
+- 到达站点后可以点“自由观测”，拖动环绕天体，滚轮或触屏缩放，按 Esc 返回航线。
+- 动态运动会尊重系统的减少动态效果设置，也可以用页脚按钮暂停。
+- 阅读档案弹窗保留完整简介、项目详情、技术能力和公开链接。
+- 3D 资源在进入页面后加载。WebGL 不可用时，页面保留可读的六段内容与首屏静态背景。
+
+## 内容与维护
+
+| 文件                              | 用途                                      |
+| --------------------------------- | ----------------------------------------- |
+| `static/site-config.js`           | 姓名、技能、项目、公开链接与备案信息      |
+| `index.html`                      | 站点内容、航线导航与阅读档案              |
+| `src/main.js`                     | 内容填充、滚动导航、无障碍状态与交互      |
+| `src/galaxy.js`                   | Three.js 渲染器、镜头航线、过场和自由观测 |
+| `src/objects.js`                  | 地球、月球、土星、空间站、小行星带等场景  |
+| `src/space.js`、`src/planet.frag` | 纹理、星空、天体材质、行星光照            |
+| `src/style.css`                   | 桌面与移动端布局、叠层和动效              |
+| `public/textures/`                | 本地行星、月球和银河纹理及静态背景        |
+
+场景尺度和天体位置是为视觉构图设计的，并非比例准确的星图。黑洞是程序化科幻视觉表现，未模拟相对论光线传播。
+
+## Nginx 部署
+
+项目用本地构建产物制作静态 Nginx 镜像。
+
+```sh
+npm ci
+npm run build
 docker compose up --build -d
 ```
 
-镜像里只有 Nginx 和静态文件，页面在 <http://127.0.0.1:8000/>。
-
-## 改内容
-
-- 姓名、简介、专业技能、项目与站外链接 → `static/site-config.js`（唯一数据源）
-- 页面结构 → `index.html`
-- 默认风格（Swiss Editorial）→ `static/swiss.css`
-- 星月夜主题 → `static/starry.css`（右上角设置键切换，选择记在 localStorage）
-
-项目链接在 `site-config.js` 的 `profile.projects` 数组里，新增一项页面上就多一张卡；
-站外主页在 `profile.links`。
-
-## 目录
-
-```
-index.html             页面骨架（不含展示文案）
-static/
-  site-config.js       展示内容唯一数据源
-  site.js              把配置填进骨架
-  swiss.css            默认主题
-  starry.css           星月夜主题
-  theme.js             主题切换与持久化
-  starry-canvas.js     星月夜常驻油画层
-  starry-3d.js         指针视差
-Dockerfile             nginx:alpine，只拷 index.html 与 static/
-docker-compose.yml     单服务，8000 → 80
-```
-
-## 部署
-
-把 `index.html` 和 `static/` 放到任意静态服务器的站点根目录即可（Nginx / Caddy /
-对象存储 / Pages 都行），或者直接用 `docker compose up --build -d`。
-
-## License
-
-个人项目，随意参考。
+容器默认映射到本机 8000 端口。修改代码后需重新构建镜像。Nginx 会为内容哈希资源设置长期缓存，并对固定文件名资源重新验证。

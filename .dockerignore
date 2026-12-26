@@ -1,7 +1,4 @@
-.git/
-.gitignore
-.idea/
-.vscode/
-README.md
-Dockerfile
-docker-compose.yml
+*
+!dist/
+!dist/**
+!nginx.conf

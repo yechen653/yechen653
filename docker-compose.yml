@@ -1,6 +1,7 @@
-# 一键起站：Nginx + 静态文件，没有数据库 / Redis / Python 运行时。
+# 构建后启动：Nginx + 静态文件，没有数据库 / Redis / Python 运行时。
 #
 # 用法：
+#   npm ci && npm run build
 #   docker compose up --build -d
 #
 # 页面：http://127.0.0.1:8000/

@@ -1,7 +1,8 @@
-# 纯静态站点：只用 Nginx 提供 index.html 与 static/。
+# Build the static app locally with `npm ci && npm run build` first.
 FROM nginx:alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-COPY index.html /usr/share/nginx/html/index.html
-COPY static /usr/share/nginx/html/static
+COPY dist /usr/share/nginx/html
 
 EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]

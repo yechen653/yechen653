@@ -1,141 +1,327 @@
-<!-- AI生成 -->
-<!DOCTYPE html>
-<html lang="zh-CN" data-view="showcase">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>个人介绍</title>
-<!--
-  个人主页：整个站点的门面（由 FastAPI 在根路径 / 提供，见 app/main.py）。
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#02050c" />
+    <meta
+      name="description"
+      content="叶晨的星际档案。跟随镜头穿过地球、月球与土星，了解他的后端工程和 AI 应用项目。"
+    />
+    <title>叶晨 Ye Chen · 星际档案</title>
+    <link rel="icon" href="/orbit.svg" />
+    <link rel="preload" href="/textures/stardust.webp" as="image" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="external" viewBox="0 0 24 24">
+        <path d="M5 19 19 5M5 5h14v14" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M3 12h18m-7-7 7 7-7 7" />
+      </symbol>
+      <symbol id="spark" viewBox="0 0 24 24">
+        <path
+          d="M12 0C13.5 9 15 10.5 24 12 15 13.5 13.5 15 12 24 10.5 15 9 13.5 0 12 9 10.5 10.5 9 12 0Z"
+          stroke="none"
+          fill="currentColor"
+        />
+      </symbol>
+      <symbol id="orbit-icon" viewBox="0 0 24 24">
+        <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)" />
+        <circle cx="12" cy="12" r="7" />
+        <circle cx="20" cy="6" r="2" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="github" viewBox="0 0 24 24">
+        <path
+          stroke="none"
+          fill="currentColor"
+          d="M12 .5a11.75 11.75 0 0 0-3.71 22.9c.59.11.8-.25.8-.56v-2.19c-3.27.71-3.96-1.39-3.96-1.39-.53-1.36-1.3-1.72-1.3-1.72-1.06-.73.08-.72.08-.72 1.18.08 1.8 1.21 1.8 1.21 1.05 1.8 2.75 1.28 3.42.98.11-.76.41-1.28.75-1.57-2.61-.3-5.35-1.31-5.35-5.81 0-1.28.45-2.33 1.21-3.15-.12-.3-.53-1.49.12-3.1 0 0 .99-.32 3.23 1.2a11.2 11.2 0 0 1 5.87 0c2.24-1.52 3.23-1.2 3.23-1.2.65 1.61.24 2.8.12 3.1.76.82 1.21 1.87 1.21 3.15 0 4.51-2.75 5.51-5.36 5.8.42.37.8 1.08.8 2.18v3.23c0 .31.21.68.81.56A11.75 11.75 0 0 0 12 .5Z"
+        />
+      </symbol>
+    </svg>
+    <a class="skip" href="#about">跳到个人介绍</a>
+    <div class="universe-backdrop" aria-hidden="true">
+      <div class="static-world"></div>
+      <canvas id="universe"></canvas>
+    </div>
+    <div class="cinema-shade" aria-hidden="true"></div>
+    <header class="header">
+      <a class="logo" href="#top" aria-label="叶晨，返回起点"
+        ><img src="/orbit.svg" alt="" /><span
+          >YE CHEN<small>PERSONAL SPACE / 2026</small></span
+        ></a
+      >
+      <div class="header-actions">
+        <button id="reader-open">
+          <span>阅读档案</span
+          ><svg aria-hidden="true"><use href="#external" /></svg>
+        </button>
+        <button
+          id="audio"
+          aria-label="开启环境音"
+          aria-pressed="false"
+          title="开启环境音"
+        >
+          <span class="wave" aria-hidden="true"
+            ><i></i><i></i><i></i><i></i><i></i
+          ></span>
+        </button>
+      </div>
+    </header>
 
-  【内容与视图分离】本文件只是结构骨架，不含任何展示文案、姓名或链接：
-    · 展示数据  → /static/site-config.js（唯一数据源）
-    · 填充逻辑  → /static/site.js（按 data-bind / data-rich / data-repeat 挂载）
-    · 视觉风格  → /static/swiss.css（骨架与语义色板）
-                  /static/starry.css（星月夜主题 + 设置键 + 揭幕演出）
-  想改内容改配置，想改风格改本文件 + CSS，两边互不影响。
-  site-config.js 在 <head> 同步加载，site.js 在 </body> 前同步执行，
-  所以首屏不会闪空白，也没有异步竞态。
--->
-<!-- 首帧防白闪：必须在样式生效【之前】同步写好 data-theme。
-     外部 theme.js 要等下载执行，那时首帧已经画出来了，会先闪一下白底 Swiss。
-     这段是唯一必须内联的脚本，其余逻辑仍走外部文件。 -->
-<script>
-(function(){try{var t=localStorage.getItem('homepage.theme');
-if(t==='starry'||t==='swiss')document.documentElement.dataset.theme=t;}catch(e){}})();
-</script>
-<link rel="stylesheet" href="/static/swiss.css?v=20261214-static5">
-<link rel="stylesheet" href="/static/starry.css?v=20261214-static5">
-<script src="/static/site-config.js?v=20261214-static5"></script>
-</head>
-<body data-page="profile">
-
-<a class="skip-link" href="#main">跳到主内容</a>
-
-<!-- ── 报头 ─────────────────────────────────────────────────── -->
-<header class="masthead">
-  <div class="masthead-inner">
-    <a class="brand" href="/" data-bind="displayName"></a>
-    <nav class="nav" aria-label="主导航">
-      <a class="nav-link" href="/" aria-current="page" data-bind="nav.profileLabel"></a>
+    <nav class="route" aria-label="航线导航">
+      <a href="#top" aria-current="location"
+        ><span class="route-no">01</span><span class="route-dot"></span
+        ><span class="route-name">起航</span></a
+      >
+      <a href="#about"
+        ><span class="route-no">02</span><span class="route-dot"></span
+        ><span class="route-name">关于</span></a
+      >
+      <a href="#projects"
+        ><span class="route-no">03</span><span class="route-dot"></span
+        ><span class="route-name">项目</span></a
+      >
+      <a href="#stack"
+        ><span class="route-no">04</span><span class="route-dot"></span
+        ><span class="route-name">技术</span></a
+      >
+      <a href="#journey"
+        ><span class="route-no">05</span><span class="route-dot"></span
+        ><span class="route-name">经历</span></a
+      >
+      <a href="#links"
+        ><span class="route-no">06</span><span class="route-dot"></span
+        ><span class="route-name">联系</span></a
+      >
     </nav>
-  </div>
-</header>
+    <aside class="telemetry" aria-hidden="true">
+      <span class="live-dot"></span
+      ><span id="telemetry-mode">SCENE INITIALIZING</span><i></i
+      ><span id="depth">Z +0000</span>
+    </aside>
 
-<!-- ── 头图：超大标题 + 右侧竖线注记 ───────────────────────── -->
-<section class="hero">
-  <p class="kicker" data-bind="profile.kicker"></p>
-  <h1 class="hero-title"><span data-bind="displayName"></span><br><em data-bind="profile.heroSub"></em></h1>
-  <p class="hero-meta" data-bind="profile.heroMeta"></p>
-</section>
+    <main id="voyage">
+      <section class="station arrival" id="top" aria-labelledby="hero-title">
+        <div class="frame">
+          <div class="panel">
+            <p class="eyebrow">
+              <svg aria-hidden="true"><use href="#spark" /></svg>01 — EARTH
+              ORBIT
+            </p>
+            <h1 id="hero-title">
+              <span data-name>叶晨</span><em lang="en">Ye Chen</em>
+            </h1>
+            <p class="profession">后端工程 <b>×</b> AI 应用</p>
+            <p class="intro">
+              软件工程专业大三学生，现居北京。<br />用 Java 写后端，探索 AI
+              智能体的应用。
+            </p>
+            <div class="actions">
+              <a class="btn primary" href="#about"
+                >开始航行<svg aria-hidden="true"><use href="#arrow" /></svg
+              ></a>
+              <a
+                class="btn quiet"
+                data-github
+                target="_blank"
+                rel="noopener noreferrer"
+                ><svg aria-hidden="true"><use href="#github" /></svg>GitHub</a
+              >
+            </div>
+            <p class="note arrival-note">
+              向下滚动，进入我的小宇宙。<span>SCROLL TO TRAVEL</span>
+            </p>
+          </div>
+        </div>
+      </section>
 
-<div class="layout">
+      <section class="station right" id="about" aria-labelledby="about-title">
+        <div class="frame">
+          <div class="panel">
+            <p class="eyebrow">02 — LUNAR OUTPOST</p>
+            <h2 id="about-title">保持好奇，<br />持续<span>构建。</span></h2>
+            <p>
+              我是<span data-name>叶晨</span
+              >，软件工程本科在读。<br />我喜欢把手头的问题做成能用的软件。
+            </p>
+            <p>
+              从 Java 服务、数据库与缓存，到
+              RAG、工具调用和多智能体协作，我希望把后端系统和 AI
+              应用连接起来，解决具体的业务问题。
+            </p>
+            <div class="facts">
+              <span>软件工程 · 大三</span><i></i><span>北京，中国</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
-  <!-- ── 主栏 ─────────────────────────────────────────────── -->
-  <main id="main">
-    <!-- 专业技能：两组清单。每条是一整句描述，所以用 .skill-list（自然换行），
-         与短标签用的 .widget-list 区分。分组标题同样来自配置，不硬编码文案。 -->
-    <h2 class="section-label" style="margin-top:40px" data-bind="profile.labels.skills"></h2>
-    <ol class="skill-list" data-repeat="profile.skills.backend" data-template="tpl-skill"></ol>
-    <h3 class="skill-subhead" data-bind="profile.labels.skillsAi"></h3>
-    <ol class="skill-list" data-repeat="profile.skills.ai" data-template="tpl-skill"></ol>
+      <section class="station" id="projects" aria-labelledby="projects-title">
+        <div class="frame">
+          <div class="panel">
+            <p class="eyebrow">03 — SATURN APPROACH</p>
+            <h2 id="projects-title">让想法，<br /><span>真正运行。</span></h2>
+            <article class="project">
+              <p class="project-kicker">SELECTED WORK / 01</p>
+              <h3 data-project-name>个人商家售卖 + AI 销售数据分析系统</h3>
+              <p data-project-description>
+                前台商城与管理后台相连，接入 AI
+                分析销售数据，辅助选品与经营决策。
+              </p>
+              <div class="project-links" id="project-links"></div>
+            </article>
+          </div>
+        </div>
+      </section>
 
-    <!-- 项目实践：每个项目一张卡，编号 / 名称 / 描述 / 前台与后台链接全部来自配置。 -->
-    <h2 class="section-label" style="margin-top:40px" data-bind="profile.labels.projects"></h2>
-    <div class="project-list" data-repeat="profile.projects" data-template="tpl-project"></div>
+      <section class="station right" id="stack" aria-labelledby="stack-title">
+        <div class="frame">
+          <div class="panel">
+            <p class="eyebrow">04 — DATA CONSTELLATION</p>
+            <h2 id="stack-title">连接知识，<br /><span>搭建系统。</span></h2>
+            <div id="skill-list" class="tech-grid"></div>
+            <button class="text-link" data-read="skills">
+              查看技能详情<svg aria-hidden="true"><use href="#external" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
 
-    <!-- 站外主页：3 列硬分隔线索引。行结构在下方 <template> 里，
-         编号 / 名称 / 职能 / 账号 / 地址全部来自配置。 -->
-    <h2 class="section-label" style="margin-top:40px" data-bind="profile.labels.links"></h2>
-    <p class="section-note" data-bind="profile.linksNote"></p>
-    <div class="link-grid" data-repeat="profile.links" data-template="tpl-link"></div>
-  </main>
+      <section class="station" id="journey" aria-labelledby="journey-title">
+        <div class="frame">
+          <div class="panel">
+            <p class="eyebrow">05 — TRANQUILITY BASE</p>
+            <h2 id="journey-title">
+              从基础出发，<br /><span>向未知延伸。</span>
+            </h2>
+            <ol class="timeline">
+              <li>
+                <h3>软件工程 · 本科在读</h3>
+                <p>学习 Java 核心机制，夯实系统开发基础。</p>
+              </li>
+              <li>
+                <h3>独立开发后端项目</h3>
+                <p>Spring Boot 3、MySQL 优化与 Redis 缓存实践。</p>
+              </li>
+              <li>
+                <h3>探索 AI 智能体</h3>
+                <p>RAG、工具调用、MCP 与多智能体协作。</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
 
-  <!-- ── 侧栏 ─────────────────────────────────────────────── -->
-  <aside class="sidebar">
-    <div class="widget widget--box">
-      <h2 class="widget-label" data-bind="profile.labels.colophon"></h2>
-      <p data-bind="profile.siteNote"></p>
+      <section class="station right" id="links" aria-labelledby="links-title">
+        <div class="frame">
+          <div class="panel">
+            <p class="eyebrow">06 — DEEP SPACE SIGNAL</p>
+            <h2 id="links-title">宇宙很大，<br /><span>保持联系。</span></h2>
+            <p>代码、解题与持续构建的记录，<br />都在这些坐标里。</p>
+            <div id="social-list" class="social-list"></div>
+            <div class="colophon">
+              <span>© <span id="year"></span> <span data-name>叶晨</span></span
+              ><a id="icp" target="_blank" rel="noopener noreferrer"></a
+              ><a href="/credits.txt" target="_blank" rel="noopener noreferrer"
+                >素材来源</a
+              >
+            </div>
+            <a class="text-link back" href="#top"
+              >返回起点<svg aria-hidden="true"><use href="#arrow" /></svg
+            ></a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="flight-label" id="flight-label" aria-hidden="true">
+      <span id="next-label"></span><strong>航行中</strong><i></i>
     </div>
-  </aside>
 
-</div>
-
-<!-- ── 页脚 ─────────────────────────────────────────────────── -->
-<footer class="site-footer">
-  <div class="footer-word" aria-hidden="true" data-bind-attr="data-word:footerWord.profile"></div>
-  <div class="footer-row">
-    <p>© <span id="year"></span> <span data-bind="displayName"></span></p>
-    <ul class="footer-nav">
-      <li><a href="/" data-bind="nav.profileLabel"></a></li>
-    </ul>
-    <!-- 备案号：文本与跳转地址都来自 site-config.js 的 icp，链接在新标签页打开 -->
-    <p class="footer-icp">
-      <a data-bind="icp.text" data-bind-attr="href:icp.href"
-         target="_blank" rel="noopener noreferrer"></a>
-    </p>
-  </div>
-</footer>
-
-<noscript><p class="wrap">本页内容由站点配置渲染，需要启用 JavaScript。</p></noscript>
-
-<!-- ── 视图模板：结构归 HTML，数据归 site-config.js ─────────── -->
-<template id="tpl-skill">
-  <li><span class="skill-text" data-field="text"></span></li>
-</template>
-
-<template id="tpl-link">
-  <a class="link-card" target="_blank" rel="noopener noreferrer" data-field-href="url">
-    <span class="link-no" data-field="no"></span>
-    <span class="link-name" data-field="name"></span>
-    <span class="link-role" data-field="role"></span>
-    <span class="link-handle" data-field="handle"></span>
-    <span class="link-arrow" aria-hidden="true">↗</span>
-  </a>
-</template>
-
-<template id="tpl-project">
-  <article class="project-card">
-    <span class="project-no" data-field="no"></span>
-    <div class="project-body">
-      <h3 class="project-name" data-field="name"></h3>
-      <p class="project-desc" data-field="desc"></p>
-      <p class="project-links">
-        <a class="project-link" target="_blank" rel="noopener noreferrer" data-field-href="frontUrl"><span data-field="frontLabel"></span> ↗</a>
-        <a class="project-link" target="_blank" rel="noopener noreferrer" data-field-href="adminUrl"><span data-field="adminLabel"></span> ↗</a>
-      </p>
+    <footer class="cockpit">
+      <div class="route-state">
+        <span id="station-number">01 / 06</span
+        ><span id="station-label">EARTH ORBIT</span>
+      </div>
+      <div class="scroll-hint">
+        <span class="mouse"></span><span id="flight-hint">滚动穿行</span>
+      </div>
+      <div class="flight-tools">
+        <button
+          id="motion"
+          aria-label="暂停自动运动"
+          aria-pressed="false"
+          title="暂停自动运动"
+          hidden
+        >
+          <span></span>
+        </button>
+        <button id="explore" aria-pressed="false" hidden>
+          <svg aria-hidden="true"><use href="#orbit-icon" /></svg
+          ><span>自由观测</span>
+        </button>
+      </div>
+      <div class="route-progress" aria-hidden="true">
+        <span id="route-progress"></span>
+      </div>
+    </footer>
+    <div class="explore-caption" hidden>
+      <span id="explore-title">地球轨道</span>
+      <p>拖动环绕 · 滚轮缩放 <span>ESC 返回航线</span></p>
     </div>
-  </article>
-</template>
 
-<script src="/static/site.js?v=20261214-static5"></script>
-
-<!-- 主题切换（持久状态）→ 常驻油画层（主题的一部分）→ 视差层。
-     按依赖顺序加载：canvas 在首屏就画好静态厚涂画，starry-3d 提供指针视差。
-     开场演出已整体移除，星月夜直接呈现最终成品画。 -->
-<script src="/static/theme.js?v=20261214-static5"></script>
-<script src="/static/starry-canvas.js?v=20261214-static5"></script>
-<script src="/static/starry-3d.js?v=20261214-static5"></script>
-
-</body>
+    <dialog id="reader" aria-labelledby="reader-title">
+      <div class="reader-header">
+        <p id="reader-title">叶晨 · 个人档案</p>
+        <button id="reader-close" aria-label="关闭档案">
+          关闭 <span>×</span>
+        </button>
+      </div>
+      <div class="reader-body">
+        <p class="eyebrow">PROFILE / YE CHEN</p>
+        <h2><span data-name>叶晨</span><em>后端工程 × AI 应用</em></h2>
+        <p>
+          软件工程专业大三学生，后端方向，现居北京。了解 Java 核心机制，使用
+          Spring Boot 3 独立开发后端项目，持续探索企业级 AI 智能体应用。
+        </p>
+        <h3>项目实践</h3>
+        <div id="reader-projects"></div>
+        <h3 id="reader-skills">技术能力</h3>
+        <div id="reader-skill-list"></div>
+        <h3>代码与交流</h3>
+        <div id="reader-social"></div>
+      </div>
+    </dialog>
+    <noscript
+      ><style>
+        #voyage {
+          position: relative;
+        }
+        .station {
+          min-height: 100vh;
+          height: auto;
+        }
+        .frame {
+          position: relative;
+          min-height: 100vh;
+        }
+        .panel {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+        #reader-open,
+        .telemetry,
+        .flight-tools {
+          display: none;
+        }
+      </style>
+      <p class="noscript-note">
+        开启 JavaScript 可体验三维航线。个人介绍仍可向下阅读。
+      </p></noscript
+    >
+  </body>
 </html>
