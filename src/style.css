@@ -414,6 +414,12 @@ h1 em {
   color: var(--gold);
   margin: 0 0.16em;
 }
+.target-line {
+  margin-top: 10px;
+  color: #94abc9;
+  font: 9px/1.7 var(--mono);
+  letter-spacing: 0.025em;
+}
 .panel .intro {
   font-size: clamp(12px, 0.98vw, 17px);
   margin-top: 18px;
@@ -514,7 +520,11 @@ h2 span {
   background: var(--line);
 }
 .project {
-  padding-top: 15px;
+  padding: 11px 0 10px;
+  border-top: 1px solid var(--line);
+}
+.project-list {
+  margin-top: 5px;
 }
 .project-kicker {
   color: var(--gold);
@@ -527,19 +537,36 @@ h3 {
   line-height: 1.55;
 }
 .project h3 {
-  margin-top: 13px;
+  margin-top: 6px;
+  font-size: clamp(15px, 1.3vw, 20px);
+  line-height: 1.35;
 }
-.project > p:last-of-type {
-  font-size: clamp(13px, 1vw, 17px);
+.project-subtitle {
+  font-size: 10px;
+  color: #a9bad2;
+  line-height: 1.55;
+  margin-top: 3px;
+}
+.project > p:not(.project-kicker):not(.project-subtitle):not(.project-stack) {
+  font-size: 11px;
   color: var(--muted);
-  line-height: 1.95;
-  margin-top: 14px;
+  line-height: 1.65;
+  margin-top: 5px;
+}
+.project-stack {
+  color: #93a9c7;
+  font: 8px/1.6 var(--mono);
+  margin-top: 4px;
 }
 .project-links {
   display: flex;
   align-items: center;
-  gap: 28px;
-  margin-top: 24px;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 6px;
+}
+.project-links:empty {
+  display: none;
 }
 .project-links a,
 .text-link {
@@ -654,6 +681,27 @@ h3 {
 }
 .social:hover svg {
   transform: translate(2px, -2px);
+}
+.contact-list {
+  margin-top: 17px;
+  border-top: 1px solid var(--line);
+}
+.contact-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  color: #aebed4;
+  font-size: 10px;
+}
+.contact-row strong {
+  color: #e4edfc;
+  font: 10px var(--mono);
+}
+.contact-row[href]:hover strong {
+  color: var(--gold);
 }
 .colophon {
   display: flex;
@@ -977,6 +1025,16 @@ dialog::backdrop {
 .reader-body article {
   margin: 21px 0;
 }
+.reader-project-highlights {
+  margin: 11px 0 0;
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.9;
+}
+.reader-project-highlights li + li {
+  margin-top: 7px;
+}
 .reader-body .social {
   font-size: 15px;
 }
@@ -1167,6 +1225,10 @@ dialog::backdrop {
     font-size: 20px;
     margin-top: 12px;
   }
+  .target-line {
+    margin-top: 7px;
+    font-size: 8px;
+  }
   .panel .intro {
     font-size: 12px;
     line-height: 1.8;
@@ -1211,24 +1273,30 @@ dialog::backdrop {
     gap: 12px;
   }
   .project {
-    padding-top: 4px;
+    padding: 8px 0 7px;
   }
   .project-kicker {
     font-size: 8px;
   }
   .project h3 {
-    font-size: 17px;
-    margin-top: 9px;
+    font-size: 15px;
+    margin-top: 5px;
     max-width: 400px;
   }
-  .project > p:last-of-type {
-    font-size: 12px;
-    line-height: 1.8;
-    margin-top: 9px;
+  .project-subtitle {
+    font-size: 9px;
+  }
+  .project > p:not(.project-kicker):not(.project-subtitle):not(.project-stack) {
+    font-size: 10px;
+    line-height: 1.6;
+    margin-top: 4px;
+  }
+  .project-stack {
+    font-size: 7px;
   }
   .project-links {
-    gap: 24px;
-    margin-top: 14px;
+    gap: 7px 16px;
+    margin-top: 5px;
   }
   .project-links a,
   .text-link {
@@ -1389,6 +1457,9 @@ dialog::backdrop {
   }
   .reader-body h3 {
     font-size: 18px;
+  }
+  .reader-project-highlights {
+    font-size: 12px;
   }
   .reader-body .social {
     font-size: 14px;

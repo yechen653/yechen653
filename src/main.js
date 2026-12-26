@@ -2,7 +2,7 @@ import "../static/site-config.js";
 import { STATIONS } from "./stations.js";
 
 const $ = (selector) => document.querySelector(selector);
-const { profile, displayName, icp } = window.SITE_CONFIG;
+const { profile, displayName } = window.SITE_CONFIG;
 const sections = STATIONS.map((s) => $("#" + s.id));
 const panels = sections.map((section) => section.querySelector(".panel"));
 const links = Array.from(document.querySelectorAll(".route a"));
@@ -37,29 +37,65 @@ function renderProfile() {
   document
     .querySelectorAll("[data-name]")
     .forEach((n) => (n.textContent = displayName));
+  const title = $("#profile-title");
+  const [primaryTitle, secondaryTitle] = profile.title.split(" × ");
+  title.replaceChildren(document.createTextNode(`${primaryTitle} `));
+  const separator = element("b", "×");
+  title.append(separator, document.createTextNode(` ${secondaryTitle}`));
+  $("#profile-target").textContent = `求职方向 · ${profile.target}`;
+  $("#profile-summary").textContent = profile.summary;
+  $("#about-summary").textContent = profile.summary;
+  $("#reader-summary").textContent = profile.summary;
+  $("#reader-title-role").textContent = profile.title;
+  $("#reader-target").textContent = `求职方向：${profile.target}`;
+  $("#education-school").textContent = profile.education.school;
+  $("#education-major").textContent = profile.education.major;
+  $("#education-degree").textContent = profile.education.degree;
+  $("#education-dates").textContent = profile.education.dates;
+  $("#education-location").textContent = profile.education.location;
+  $("#reader-education").textContent =
+    `${profile.education.school} · ${profile.education.major} ${profile.education.degree} · ${profile.education.dates} · ${profile.education.location}`;
   const github = profile.links.find((link) => link.name === "GitHub");
   if (github) $("[data-github]").href = github.url;
   else $("[data-github]").hidden = true;
-  $("#icp").textContent = icp.text;
-  $("#icp").href = icp.href;
   $("#year").textContent = new Date().getFullYear();
   for (const [i, p] of profile.projects.entries()) {
-    const article = element("article", "");
-    article.append(element("h4", p.name), element("p", p.desc));
-    const list = element("div", "");
-    list.className = "project-links";
-    for (const key of ["front", "admin"]) {
-      if (p[key + "Url"])
-        list.append(externalLink(p[key + "Url"], p[key + "Label"]));
-    }
-    article.append(list.cloneNode(true));
-    $("#reader-projects").append(article);
-    if (i === 0) {
-      $("[data-project-name]").textContent = p.name;
-      $("[data-project-description]").textContent = p.desc;
-      list.id = "project-links";
-      $("#project-links").replaceWith(list);
-    }
+    const card = element("article", "");
+    card.className = "project";
+    card.append(
+      element("p", `SELECTED WORK / 0${i + 1}`),
+      element("h3", p.name),
+      element("p", `${p.subtitle} · ${p.role}`),
+      element("p", p.summary),
+      element("p", p.stack),
+    );
+    card.children[0].className = "project-kicker";
+    card.children[2].className = "project-subtitle";
+    card.children[4].className = "project-stack";
+    const links = element("div", "");
+    links.className = "project-links";
+    for (const link of p.links) links.append(externalLink(link.url, link.label));
+    card.append(links);
+    $("#project-list").append(card);
+
+    const detail = element("article", "");
+    detail.append(
+      element("h4", `${p.name} · ${p.subtitle}`),
+      element("p", p.role),
+      element("p", `技术栈：${p.stack}`),
+      element("p", p.summary),
+    );
+    const highlights = element("ul", "");
+    highlights.className = "reader-project-highlights";
+    for (const highlight of p.highlights)
+      highlights.append(element("li", highlight));
+    detail.append(highlights);
+    const detailLinks = element("div", "");
+    detailLinks.className = "project-links";
+    for (const link of p.links)
+      detailLinks.append(externalLink(link.url, link.label));
+    detail.append(detailLinks);
+    $("#reader-projects").append(detail);
   }
   for (const { title, description, items } of profile.stack) {
     const group = element("article", "");
@@ -69,6 +105,11 @@ function renderProfile() {
     article.append(element("h4", title), element("p", description));
     $("#reader-skill-list").append(article);
   }
+  for (const { title, description } of profile.journey) {
+    const item = element("li", "");
+    item.append(element("h3", title), element("p", description));
+    $("#journey-list").append(item);
+  }
   for (const { name, url, role, handle } of profile.links) {
     const link = externalLink(url, name);
     link.className = "social";
@@ -76,6 +117,13 @@ function renderProfile() {
     link.insertBefore(element("span", handle), link.lastChild);
     $("#social-list").append(link);
     $("#reader-social").append(link.cloneNode(true));
+  }
+  for (const { label, value, url } of profile.contact) {
+    const row = element(url ? "a" : "div", "");
+    row.className = "contact-row";
+    if (url) row.href = url;
+    row.append(element("span", label), element("strong", value));
+    $("#contact-list").append(row);
   }
   links.forEach((link, i) => {
     link.setAttribute("aria-label", STATIONS[i].name);

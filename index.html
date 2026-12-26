@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#02050c" />
     <meta
       name="description"
-      content="叶晨的星际档案。跟随镜头穿过地球、月球与土星，了解他的后端工程和 AI 应用项目。"
+      content="叶晨的三维星际档案。华北电力大学软件工程本科在读，专注 Go 与 Java 后端工程、AI Agent 应用和开源项目。"
     />
     <title>叶晨 Ye Chen · 星际档案</title>
     <link rel="icon" href="/orbit.svg" />
@@ -115,11 +115,9 @@
             <h1 id="hero-title">
               <span data-name>叶晨</span><em lang="en">Ye Chen</em>
             </h1>
-            <p class="profession">后端工程 <b>×</b> AI 应用</p>
-            <p class="intro">
-              软件工程专业大三学生，现居北京。<br />用 Java 写后端，探索 AI
-              智能体的应用。
-            </p>
+            <p class="profession" id="profile-title">后端工程 <b>×</b> AI 应用</p>
+            <p class="target-line" id="profile-target"></p>
+            <p class="intro" id="profile-summary"></p>
             <div class="actions">
               <a class="btn primary" href="#about"
                 >开始航行<svg aria-hidden="true"><use href="#arrow" /></svg
@@ -145,16 +143,15 @@
             <p class="eyebrow">02 — LUNAR OUTPOST</p>
             <h2 id="about-title">保持好奇，<br />持续<span>构建。</span></h2>
             <p>
-              我是<span data-name>叶晨</span
-              >，软件工程本科在读。<br />我喜欢把手头的问题做成能用的软件。
+              我是<span data-name>叶晨</span>，就读于
+              <span id="education-school">华北电力大学</span>，主修
+              <span id="education-major">软件工程</span>。
             </p>
-            <p>
-              从 Java 服务、数据库与缓存，到
-              RAG、工具调用和多智能体协作，我希望把后端系统和 AI
-              应用连接起来，解决具体的业务问题。
-            </p>
+            <p id="about-summary"></p>
             <div class="facts">
-              <span>软件工程 · 大三</span><i></i><span>北京，中国</span>
+              <span id="education-degree">本科在读</span><i></i>
+              <span id="education-dates">2024.09 — 2028.06</span><i></i>
+              <span id="education-location">北京</span>
             </div>
           </div>
         </div>
@@ -165,15 +162,7 @@
           <div class="panel">
             <p class="eyebrow">03 — SATURN APPROACH</p>
             <h2 id="projects-title">让想法，<br /><span>真正运行。</span></h2>
-            <article class="project">
-              <p class="project-kicker">SELECTED WORK / 01</p>
-              <h3 data-project-name>个人商家售卖 + AI 销售数据分析系统</h3>
-              <p data-project-description>
-                前台商城与管理后台相连，接入 AI
-                分析销售数据，辅助选品与经营决策。
-              </p>
-              <div class="project-links" id="project-links"></div>
-            </article>
+            <div class="project-list" id="project-list"></div>
           </div>
         </div>
       </section>
@@ -198,20 +187,7 @@
             <h2 id="journey-title">
               从基础出发，<br /><span>向未知延伸。</span>
             </h2>
-            <ol class="timeline">
-              <li>
-                <h3>软件工程 · 本科在读</h3>
-                <p>学习 Java 核心机制，夯实系统开发基础。</p>
-              </li>
-              <li>
-                <h3>独立开发后端项目</h3>
-                <p>Spring Boot 3、MySQL 优化与 Redis 缓存实践。</p>
-              </li>
-              <li>
-                <h3>探索 AI 智能体</h3>
-                <p>RAG、工具调用、MCP 与多智能体协作。</p>
-              </li>
-            </ol>
+            <ol class="timeline" id="journey-list"></ol>
           </div>
         </div>
       </section>
@@ -221,11 +197,11 @@
           <div class="panel">
             <p class="eyebrow">06 — DEEP SPACE SIGNAL</p>
             <h2 id="links-title">宇宙很大，<br /><span>保持联系。</span></h2>
-            <p>代码、解题与持续构建的记录，<br />都在这些坐标里。</p>
+            <p>工程实践、开源协作与持续构建，<br />都在这些坐标里。</p>
             <div id="social-list" class="social-list"></div>
+            <div id="contact-list" class="contact-list"></div>
             <div class="colophon">
               <span>© <span id="year"></span> <span data-name>叶晨</span></span
-              ><a id="icp" target="_blank" rel="noopener noreferrer"></a
               ><a href="/credits.txt" target="_blank" rel="noopener noreferrer"
                 >素材来源</a
               >
@@ -283,11 +259,10 @@
       </div>
       <div class="reader-body">
         <p class="eyebrow">PROFILE / YE CHEN</p>
-        <h2><span data-name>叶晨</span><em>后端工程 × AI 应用</em></h2>
-        <p>
-          软件工程专业大三学生，后端方向，现居北京。了解 Java 核心机制，使用
-          Spring Boot 3 独立开发后端项目，持续探索企业级 AI 智能体应用。
-        </p>
+        <h2><span data-name>叶晨</span><em id="reader-title-role">后端工程 × AI 应用</em></h2>
+        <p id="reader-target"></p>
+        <p id="reader-summary"></p>
+        <p id="reader-education"></p>
         <h3>项目实践</h3>
         <div id="reader-projects"></div>
         <h3 id="reader-skills">技术能力</h3>
