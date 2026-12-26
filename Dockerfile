@@ -1,9 +1,8 @@
 # Build the static app locally with `npm ci && npm run build` first.
 FROM nginx:alpine
-COPY nginx-main.conf /etc/nginx/nginx.conf
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-
-COPY dist /usr/share/nginx/html
+COPY dist /site
+COPY serve.sh /serve.sh
+RUN chmod 755 /serve.sh
 
 EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["/bin/busybox", "nc", "-lk", "-p", "80", "-e", "/serve.sh"]

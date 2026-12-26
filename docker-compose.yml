@@ -1,4 +1,4 @@
-# 构建后启动：Nginx + 静态文件，没有数据库 / Redis / Python 运行时。
+# 构建后启动：静态文件服务，没有数据库 / Redis / Python 运行时。
 #
 # 用法：
 #   npm ci && npm run build

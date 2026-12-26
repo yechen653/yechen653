@@ -1,5 +1,4 @@
 *
 !dist/
 !dist/**
-!nginx.conf
-!nginx-main.conf
+!serve.sh
