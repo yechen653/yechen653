@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/welcome.gif" width="560" alt="Welcome to my GitHub profile" />
+</p>
+
 # 叶晨
 
 
