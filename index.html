@@ -1,162 +1,141 @@
+<!-- AI生成 -->
 <!DOCTYPE html>
 <html lang="zh-CN" data-view="showcase">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080a09">
-<meta name="description" content="叶晨的个人主页，后端工程与 AI 应用开发。">
-<title>叶晨 · Backend / AI Engineer</title>
+<title>个人介绍</title>
+<!--
+  个人主页：整个站点的门面（由 FastAPI 在根路径 / 提供，见 app/main.py）。
+
+  【内容与视图分离】本文件只是结构骨架，不含任何展示文案、姓名或链接：
+    · 展示数据  → /static/site-config.js（唯一数据源）
+    · 填充逻辑  → /static/site.js（按 data-bind / data-rich / data-repeat 挂载）
+    · 视觉风格  → /static/swiss.css（骨架与语义色板）
+                  /static/starry.css（星月夜主题 + 设置键 + 揭幕演出）
+  想改内容改配置，想改风格改本文件 + CSS，两边互不影响。
+  site-config.js 在 <head> 同步加载，site.js 在 </body> 前同步执行，
+  所以首屏不会闪空白，也没有异步竞态。
+-->
+<!-- 首帧防白闪：必须在样式生效【之前】同步写好 data-theme。
+     外部 theme.js 要等下载执行，那时首帧已经画出来了，会先闪一下白底 Swiss。
+     这段是唯一必须内联的脚本，其余逻辑仍走外部文件。 -->
 <script>
 (function(){try{var t=localStorage.getItem('homepage.theme');
 if(t==='starry'||t==='swiss')document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
-<link rel="stylesheet" href="/static/swiss.css?v=20261226-vision1">
-<link rel="stylesheet" href="/static/starry.css?v=20261226-vision1">
-<script src="/static/site-config.js?v=20261226-vision1"></script>
+<link rel="stylesheet" href="/static/swiss.css?v=20261214-static5">
+<link rel="stylesheet" href="/static/starry.css?v=20261214-static5">
+<script src="/static/site-config.js?v=20261214-static5"></script>
 </head>
 <body data-page="profile">
-<a class="skip-link" href="#main">跳到主内容</a>
-<canvas id="signal-canvas" aria-hidden="true"></canvas>
-<div class="cursor-orb" aria-hidden="true"></div>
-<div class="scroll-meter" aria-hidden="true"><span></span></div>
 
+<a class="skip-link" href="#main">跳到主内容</a>
+
+<!-- ── 报头 ─────────────────────────────────────────────────── -->
 <header class="masthead">
-  <div class="masthead-inner wrap">
-    <a class="brand" href="#top" aria-label="返回首页">
-      <span class="brand-mark"><i>Y</i><i>C</i></span>
-      <span class="brand-name" data-bind="displayName"></span>
-      <span class="brand-separator">/</span>
-      <span class="brand-label">SYSTEMS + INTELLIGENCE</span>
-    </a>
-    <div class="header-tools">
-      <span class="header-status"><i></i><span>AVAILABLE FOR BUILD</span></span>
-      <nav class="nav" aria-label="主导航">
-        <a class="nav-link" href="#work">WORK <span>01</span></a>
-        <a class="nav-link" href="#stack">STACK <span>02</span></a>
-        <a class="nav-link" href="#links">CONNECT <span>03</span></a>
-      </nav>
-    </div>
+  <div class="masthead-inner">
+    <a class="brand" href="/" data-bind="displayName"></a>
+    <nav class="nav" aria-label="主导航">
+      <a class="nav-link" href="/" aria-current="page" data-bind="nav.profileLabel"></a>
+    </nav>
   </div>
 </header>
 
-<main id="main">
-  <section id="top" class="hero wrap" aria-labelledby="hero-title">
-    <div class="hero-index"><span>YC / 2026</span><span>NO. 001</span></div>
-    <div class="hero-copy reveal">
-      <div class="eyebrow hero-eyebrow"><span class="eyebrow-line"></span><span data-bind="profile.kicker"></span></div>
-      <h1 id="hero-title" class="hero-title">
-        <span class="hero-title-line">BUILD</span>
-        <span class="hero-title-line hero-title-line--accent">BEYOND<span class="hero-period">.</span></span>
-      </h1>
-      <p class="hero-subtitle"><span data-bind="displayName"></span> / <span data-bind="profile.heroSub"></span></p>
-      <p class="hero-intro" data-bind="profile.intro"></p>
-      <div class="hero-actions">
-        <a class="button button--solid" href="#work"><span>进入作品档案</span><b>↘</b></a>
-        <a class="button button--line" data-bind-attr="href:profile.links.0.url" target="_blank" rel="noopener noreferrer"><span>GitHub</span><b>↗</b></a>
-      </div>
-    </div>
-    <div class="hero-console reveal reveal-delay-1" aria-label="实时个人状态">
-      <div class="console-top"><span>LIVE PROFILE</span><span>SYS.01</span></div>
-      <div class="console-core">
-        <div class="core-orbit core-orbit--outer"></div>
-        <div class="core-orbit core-orbit--inner"></div>
-        <div class="core-sun">YC</div>
-        <span class="core-node core-node--one">API</span>
-        <span class="core-node core-node--two">RAG</span>
-        <span class="core-node core-node--three">MCP</span>
-      </div>
-      <div class="console-readout">
-        <div><span>MODE</span><strong data-bind="profile.current"></strong></div>
-        <div><span>BASE</span><strong data-bind="profile.location"></strong></div>
-        <div><span>FOCUS</span><strong data-bind="profile.role"></strong></div>
-      </div>
-      <div class="console-footer"><span>39.9042° N / 116.4074° E</span><span class="blink">● ONLINE</span></div>
-    </div>
-    <div class="hero-stamp" aria-hidden="true"><span>MAKE IT</span><strong>REAL</strong></div>
-  </section>
+<!-- ── 头图：超大标题 + 右侧竖线注记 ───────────────────────── -->
+<section class="hero">
+  <p class="kicker" data-bind="profile.kicker"></p>
+  <h1 class="hero-title"><span data-bind="displayName"></span><br><em data-bind="profile.heroSub"></em></h1>
+  <p class="hero-meta" data-bind="profile.heroMeta"></p>
+</section>
 
-  <section class="proof-strip wrap reveal" aria-label="个人概览">
-    <div class="proof-item"><span>01 / CURRENTLY</span><strong data-bind="profile.stats.current"></strong></div>
-    <div class="proof-item"><span>02 / DISCIPLINES</span><strong data-bind="profile.stats.domains"></strong></div>
-    <div class="proof-item"><span>03 / BUILDING WITH</span><strong data-bind="profile.stats.stack"></strong></div>
-    <div class="proof-ticker" aria-hidden="true"><span>JAVA / SPRING / RAG / AGENT / MCP / SHIP IT / </span><span>JAVA / SPRING / RAG / AGENT / MCP / SHIP IT / </span></div>
-  </section>
+<div class="layout">
 
-  <section class="manifesto wrap section reveal" aria-labelledby="manifesto-title">
-    <div class="section-code">00 / THE THESIS</div>
-    <div class="manifesto-copy">
-      <p class="manifesto-lede" id="manifesto-title">我把系统做得可靠，<em>把智能做得有用。</em></p>
-      <p class="manifesto-note">从数据、接口、服务到 Agent，我关心每一层如何真正抵达用户。代码是工具，产品结果才是交付。</p>
-    </div>
-    <div class="manifesto-sign"><span>THINK</span><span>DESIGN</span><span>SHIP</span></div>
-  </section>
+  <!-- ── 主栏 ─────────────────────────────────────────────── -->
+  <main id="main">
+    <!-- 专业技能：两组清单。每条是一整句描述，所以用 .skill-list（自然换行），
+         与短标签用的 .widget-list 区分。分组标题同样来自配置，不硬编码文案。 -->
+    <h2 class="section-label" style="margin-top:40px" data-bind="profile.labels.skills"></h2>
+    <ol class="skill-list" data-repeat="profile.skills.backend" data-template="tpl-skill"></ol>
+    <h3 class="skill-subhead" data-bind="profile.labels.skillsAi"></h3>
+    <ol class="skill-list" data-repeat="profile.skills.ai" data-template="tpl-skill"></ol>
 
-  <section id="work" class="section wrap section--work" aria-labelledby="work-title">
-    <div class="section-head reveal">
-      <div><div class="section-code">01 / SELECTED WORK</div><h2 id="work-title">把复杂的事，<br><em>变成能运行的结果。</em></h2></div>
-      <p class="section-lede" data-bind="profile.projectsNote"></p>
-    </div>
-    <div class="project-grid" data-repeat="profile.projects" data-template="tpl-project"></div>
-  </section>
+    <!-- 项目实践：每个项目一张卡，编号 / 名称 / 描述 / 前台与后台链接全部来自配置。 -->
+    <h2 class="section-label" style="margin-top:40px" data-bind="profile.labels.projects"></h2>
+    <div class="project-list" data-repeat="profile.projects" data-template="tpl-project"></div>
 
-  <section id="stack" class="section wrap section--stack" aria-labelledby="stack-title">
-    <div class="section-head reveal">
-      <div><div class="section-code">02 / CAPABILITY MAP</div><h2 id="stack-title">一套能落地的<br><em>工程直觉。</em></h2></div>
-      <p class="section-lede">后端是骨架，AI 是新的感知层。让系统保持清醒，让体验保持锋利。</p>
-    </div>
-    <div class="capability-grid reveal">
-      <article class="capability-card capability-card--major"><div class="card-index">A / 01</div><div class="capability-icon">↳</div><h3>Backend<br>Engineering</h3><p>把业务拆成清晰的边界、稳定的接口和可持续演进的服务。</p><div class="capability-tag">JAVA · SPRING · DATA</div></article>
-      <article class="capability-card"><div class="card-index">B / 02</div><div class="capability-icon">✦</div><h3>AI<br>Application</h3><p>让模型连接知识、工具和真实工作流，交付能够被使用的智能。</p><div class="capability-tag">RAG · AGENT · MCP</div></article>
-      <article class="capability-card"><div class="card-index">C / 03</div><div class="capability-icon">⌁</div><h3>Ship<br>Culture</h3><p>从本地开发到线上部署，快速验证，持续复盘，保持产品有生命力。</p><div class="capability-tag">DOCKER · NGINX · CLOUD</div></article>
-    </div>
-    <div class="stack-matrix reveal">
-      <div class="matrix-heading"><span>TECHNICAL SURFACE</span><span>08 / LAYERS</span></div>
-      <div class="tech-rail" data-repeat="profile.stack" data-template="tpl-tech"></div>
-    </div>
-  </section>
-
-  <section class="section wrap section--process" aria-labelledby="process-title">
-    <div class="section-head reveal"><div><div class="section-code">03 / HOW I BUILD</div><h2 id="process-title">从一个念头，<br><em>到它开始工作。</em></h2></div><p class="section-lede">好的构建过程应该让想法变得更清楚，也让结果变得更快抵达。</p></div>
-    <div class="process-track reveal">
-      <div class="process-line"></div>
-      <article class="process-step"><span>01</span><h3>拆解</h3><p>识别真正的问题，画出系统的边界。</p></article>
-      <article class="process-step"><span>02</span><h3>连接</h3><p>让数据、服务、模型和人形成有效协作。</p></article>
-      <article class="process-step"><span>03</span><h3>验证</h3><p>用可以运行的原型，尽早获得真实反馈。</p></article>
-      <article class="process-step"><span>04</span><h3>上线</h3><p>把结果交给用户，再继续把它做得更好。</p></article>
-    </div>
-  </section>
-
-  <section id="links" class="section wrap section--links" aria-labelledby="links-title">
-    <div class="section-head reveal"><div><div class="section-code">04 / FIND ME ONLINE</div><h2 id="links-title">下一次构建，<br><em>从这里开始。</em></h2></div><p class="section-lede" data-bind="profile.linksNote"></p></div>
+    <!-- 站外主页：3 列硬分隔线索引。行结构在下方 <template> 里，
+         编号 / 名称 / 职能 / 账号 / 地址全部来自配置。 -->
+    <h2 class="section-label" style="margin-top:40px" data-bind="profile.labels.links"></h2>
+    <p class="section-note" data-bind="profile.linksNote"></p>
     <div class="link-grid" data-repeat="profile.links" data-template="tpl-link"></div>
-  </section>
+  </main>
 
-  <section class="closing-band wrap reveal" aria-label="关于本站">
-    <div class="closing-symbol"><span>YC</span><i>↗</i></div>
-    <div><div class="section-code">A SMALL NOTE</div><p class="closing-copy" data-bind="profile.siteNote"></p></div>
-    <a class="closing-arrow" href="#top" aria-label="返回顶部">↑</a>
-  </section>
-</main>
+  <!-- ── 侧栏 ─────────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="widget widget--box">
+      <h2 class="widget-label" data-bind="profile.labels.colophon"></h2>
+      <p data-bind="profile.siteNote"></p>
+    </div>
+  </aside>
 
+</div>
+
+<!-- ── 页脚 ─────────────────────────────────────────────────── -->
 <footer class="site-footer">
   <div class="footer-word" aria-hidden="true" data-bind-attr="data-word:footerWord.profile"></div>
-  <div class="footer-row wrap"><p>© <span id="year"></span> <span data-bind="displayName"></span></p><p class="footer-phrase">DESIGNED TO BUILD / BUILT TO LEARN</p><p class="footer-icp"><a data-bind="icp.text" data-bind-attr="href:icp.href" target="_blank" rel="noopener noreferrer"></a></p></div>
+  <div class="footer-row">
+    <p>© <span id="year"></span> <span data-bind="displayName"></span></p>
+    <ul class="footer-nav">
+      <li><a href="/" data-bind="nav.profileLabel"></a></li>
+    </ul>
+    <!-- 备案号：文本与跳转地址都来自 site-config.js 的 icp，链接在新标签页打开 -->
+    <p class="footer-icp">
+      <a data-bind="icp.text" data-bind-attr="href:icp.href"
+         target="_blank" rel="noopener noreferrer"></a>
+    </p>
+  </div>
 </footer>
 
+<noscript><p class="wrap">本页内容由站点配置渲染，需要启用 JavaScript。</p></noscript>
+
+<!-- ── 视图模板：结构归 HTML，数据归 site-config.js ─────────── -->
+<template id="tpl-skill">
+  <li><span class="skill-text" data-field="text"></span></li>
+</template>
+
+<template id="tpl-link">
+  <a class="link-card" target="_blank" rel="noopener noreferrer" data-field-href="url">
+    <span class="link-no" data-field="no"></span>
+    <span class="link-name" data-field="name"></span>
+    <span class="link-role" data-field="role"></span>
+    <span class="link-handle" data-field="handle"></span>
+    <span class="link-arrow" aria-hidden="true">↗</span>
+  </a>
+</template>
+
 <template id="tpl-project">
-  <article class="project-card reveal">
-    <div class="project-card-bg" aria-hidden="true"></div>
-    <div class="project-topline"><span class="project-no" data-field="no"></span><span class="project-kind" data-field="kind"></span><span class="project-arrow" aria-hidden="true">↗</span></div>
-    <div class="project-card-body"><div class="project-card-copy"><h3 class="project-name" data-field="name"></h3><p class="project-desc" data-field="desc"></p></div><div class="project-meta"><span class="project-stack" data-field="stack"></span><div class="project-links"><a class="project-link" target="_blank" rel="noopener noreferrer" data-field-href="frontUrl"><span data-field="frontLabel"></span> ↗</a><a class="project-link" target="_blank" rel="noopener noreferrer" data-field-href="adminUrl"><span data-field="adminLabel"></span> ↗</a></div></div></div>
+  <article class="project-card">
+    <span class="project-no" data-field="no"></span>
+    <div class="project-body">
+      <h3 class="project-name" data-field="name"></h3>
+      <p class="project-desc" data-field="desc"></p>
+      <p class="project-links">
+        <a class="project-link" target="_blank" rel="noopener noreferrer" data-field-href="frontUrl"><span data-field="frontLabel"></span> ↗</a>
+        <a class="project-link" target="_blank" rel="noopener noreferrer" data-field-href="adminUrl"><span data-field="adminLabel"></span> ↗</a>
+      </p>
+    </div>
   </article>
 </template>
-<template id="tpl-tech"><span class="tech-chip"><span data-field="no"></span><b data-field="name"></b></span></template>
-<template id="tpl-link"><a class="link-card reveal" target="_blank" rel="noopener noreferrer" data-field-href="url"><span class="link-no" data-field="no"></span><span class="link-name" data-field="name"></span><span class="link-role" data-field="role"></span><span class="link-handle" data-field="handle"></span><span class="link-arrow" aria-hidden="true">↗</span></a></template>
-<noscript><p class="wrap noscript">本页内容由站点配置渲染，需要启用 JavaScript。</p></noscript>
-<script src="/static/site.js?v=20261226-vision1"></script>
-<script src="/static/theme.js?v=20261226-vision1"></script>
-<script src="/static/starry-canvas.js?v=20261226-vision1"></script>
-<script src="/static/starry-3d.js?v=20261226-vision1"></script>
-<script src="/static/experience.js?v=20261226-vision1"></script>
+
+<script src="/static/site.js?v=20261214-static5"></script>
+
+<!-- 主题切换（持久状态）→ 常驻油画层（主题的一部分）→ 视差层。
+     按依赖顺序加载：canvas 在首屏就画好静态厚涂画，starry-3d 提供指针视差。
+     开场演出已整体移除，星月夜直接呈现最终成品画。 -->
+<script src="/static/theme.js?v=20261214-static5"></script>
+<script src="/static/starry-canvas.js?v=20261214-static5"></script>
+<script src="/static/starry-3d.js?v=20261214-static5"></script>
+
 </body>
 </html>
