@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="叶晨的个人介绍。后端工程与 AI Agent 应用开发方向，Base 北京。"
+    />
+    <title>叶晨 · 个人介绍</title>
+    <link rel="stylesheet" href="./swiss.css" />
+    <link rel="stylesheet" href="./profile.css" />
+    <script src="./profile-data.js"></script>
+  </head>
+  <body data-page="profile">
+    <a class="skip-link" href="#main">跳到主内容</a>
+
+    <header class="masthead">
+      <div class="masthead-inner">
+        <a class="brand" href="/">叶晨</a>
+        <nav class="nav" aria-label="主导航">
+          <a class="nav-link" href="/">三维主页</a>
+          <a
+            class="nav-link"
+            href="https://github.com/yechen653/yechen653/blob/main/PROJECTS.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            >项目文档</a
+          >
+          <a class="nav-link" href="https://github.com/yechen653" target="_blank" rel="noopener noreferrer"
+            >GitHub</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <section class="hero">
+      <p class="kicker">№ 01 — 个人介绍</p>
+      <h1 class="hero-title"><span id="display-name">叶晨</span><br /><em id="hero-sub">后端 · AI</em></h1>
+      <p class="hero-meta" id="hero-meta"></p>
+    </section>
+
+    <div class="layout">
+      <main id="main">
+        <h2 class="section-label">专业技能</h2>
+        <ol class="skill-list" id="skill-list"></ol>
+
+        <h3 class="skill-subhead">我正在关注</h3>
+        <ol class="skill-list" id="focus-list"></ol>
+
+        <h2 class="section-label" style="margin-top: 40px">项目实践</h2>
+        <div class="project-list" id="project-list"></div>
+
+        <h2 class="section-label" style="margin-top: 40px">在别处 / 代码主页</h2>
+        <p class="section-note">工程实践、开源协作与持续构建，都在这些坐标里。</p>
+        <div class="link-grid" id="link-grid"></div>
+      </main>
+
+      <aside class="sidebar">
+        <div class="widget widget--box">
+          <h2 class="widget-label">关于我</h2>
+          <p id="summary"></p>
+        </div>
+        <div class="widget widget--box">
+          <h2 class="widget-label">教育背景</h2>
+          <p id="education"></p>
+        </div>
+        <div class="widget widget--box">
+          <h2 class="widget-label">关于本站</h2>
+          <p>这里是叶晨的公开个人档案。三维星际主页负责表达空间感，这一页负责把经历、能力和作品讲清楚。</p>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <div class="footer-word" data-word="PROFILE" aria-hidden="true"></div>
+      <div class="footer-row">
+        <p>© <span id="year"></span> 叶晨</p>
+        <ul class="footer-nav">
+          <li><a href="/">三维主页</a></li>
+          <li><a href="#main">回到顶部</a></li>
+        </ul>
+        <p class="footer-icp"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">个人档案 / Ye Chen</a></p>
+      </div>
+    </footer>
+
+    <script src="./profile.js"></script>
+  </body>
+</html>

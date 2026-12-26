@@ -324,7 +324,6 @@ function setupReader() {
         $(".reader-header").offsetHeight
       : 0;
   };
-  $("#reader-open").onclick = () => open(false);
   $("[data-read]").onclick = () => open(true);
   $("#reader-close").onclick = () => dialog.close();
   dialog.addEventListener("close", () => {
